@@ -11,14 +11,18 @@ export default function Header() {
   const pathname = usePathname();
   const isProductPage = pathname?.startsWith("/productos/");
 
-  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const handleSmoothScroll = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
     if (href.startsWith("#")) {
       e.preventDefault();
       const element = document.querySelector(href);
       if (element) {
         const headerOffset = 100;
         const elementPosition = element.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+        const offsetPosition =
+          elementPosition + window.pageYOffset - headerOffset;
 
         window.scrollTo({
           top: offsetPosition,
@@ -83,7 +87,7 @@ export default function Header() {
               <Search size={20} className="text-foreground" />
             </button>
             <a
-              href="https://wa.me/+573127114622"
+              href="https://wa.me/+330746570734"
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:bg-[#DADDE3] transition"

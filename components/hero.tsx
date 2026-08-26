@@ -26,7 +26,7 @@ export default function Hero() {
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4">
             <a
-              href="https://wa.me/+573127114622"
+              href="https://wa.me/+330746570734"
               target="_blank"
               rel="noopener noreferrer"
               className="px-8 py-4 bg-primary text-primary-foreground rounded-full font-semibold text-lg hover:bg-[#DADDE3] transition text-center"

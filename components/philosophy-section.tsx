@@ -26,7 +26,7 @@ export default function PhilosophySection() {
               natural.
             </p>
             <a
-              href="https://wa.me/+573127114622"
+              href="https://wa.me/+330746570734"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block text-[#1f2937] font-semibold hover:underline transition"
