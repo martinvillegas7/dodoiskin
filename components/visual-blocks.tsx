@@ -52,7 +52,7 @@ export default function VisualBlocks() {
 
               {/* CTA */}
               <a
-                href="https://wa.me/+573127114622"
+                href="https://wa.me/+330746570734"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block px-6 py-2 text-[#1f2937] font-semibold text-sm hover:underline transition"
