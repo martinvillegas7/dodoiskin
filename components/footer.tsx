@@ -56,7 +56,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://wa.me/+330746570734"
+                  href="https://wa.me/+573001273555"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[#1f2937] transition"
@@ -73,7 +73,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li>
                 <a
-                  href="https://wa.me/+330746570734"
+                  href="https://wa.me/+573001273555"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[#1f2937] transition"

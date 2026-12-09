@@ -176,7 +176,7 @@ export default function ProductDetailPage() {
 
               {/* CTA Button */}
               <a
-                href={`https://wa.me/+330746570734?text=Hola, me interesa el producto: ${encodeURIComponent(product.name)}`}
+                href={`https://wa.me/+573001273555?text=Hola, me interesa el producto: ${encodeURIComponent(product.name)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block w-full md:w-auto px-8 py-4 bg-primary text-primary-foreground rounded-full font-semibold text-lg hover:bg-[#DADDE3] transition text-center"

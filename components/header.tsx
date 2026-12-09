@@ -87,7 +87,7 @@ export default function Header() {
               <Search size={20} className="text-foreground" />
             </button>
             <a
-              href="https://wa.me/+330746570734"
+              href="https://wa.me/+573001273555"
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:bg-[#DADDE3] transition"

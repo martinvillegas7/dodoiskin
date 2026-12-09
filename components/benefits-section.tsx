@@ -43,7 +43,7 @@ export default function BenefitsSection() {
 
         <div className="text-center">
           <a
-            href="https://wa.me/+330746570734"
+            href="https://wa.me/+573001273555"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block px-8 py-3 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-[#DADDE3] transition"
