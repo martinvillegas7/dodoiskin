@@ -1,141 +1,129 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X, Search } from "lucide-react";
+import { getWhatsAppLink } from "@/lib/products";
+
+const NAV_LINKS = [
+  { href: "/#tienda", label: "Tienda" },
+  { href: "/#piel", label: "Tu tipo de piel" },
+  { href: "/#rutina", label: "Rutina" },
+  { href: "/#comprar", label: "Cómo comprar" },
+  { href: "/#nosotros", label: "Nosotros" },
+  { href: "/#faq", label: "Preguntas" },
+];
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const pathname = usePathname();
-  const isProductPage = pathname?.startsWith("/productos/");
 
-  const handleSmoothScroll = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string,
-  ) => {
-    if (href.startsWith("#")) {
-      e.preventDefault();
-      const element = document.querySelector(href);
-      if (element) {
-        const headerOffset = 100;
-        const elementPosition = element.getBoundingClientRect().top;
-        const offsetPosition =
-          elementPosition + window.pageYOffset - headerOffset;
-
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: "smooth",
-        });
-      }
-      setIsMenuOpen(false);
-    }
-  };
+  const whatsAppUrl = getWhatsAppLink(
+    "Hola DO DO I, quiero asesoría para mi rutina de skincare"
+  );
 
   return (
-    <header className="sticky top-0 z-50 bg-background border-b border-border">
-      <div className="bg-muted text-muted-foreground text-center py-2 text-sm">
-        ENVÍOS A TODO COLOMBIA · ASESORÍA PERSONALIZADA POR WHATSAPP
+    <>
+      {/* Announcement Bar */}
+      <div className="bg-sand text-taupe text-[12.5px] border-b border-stone text-center py-2.5 px-4 tracking-wide">
+        <span className="text-foreground font-semibold">
+          Envíos a toda Colombia
+        </span>{" "}
+        · Asesoría personalizada por WhatsApp · Productos 100% originales SKIN1004
       </div>
 
-      {/* Main header */}
-      <div className="px-4 md:px-6 lg:px-8 py-4">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <Image
-              src="/logo.png"
-              alt="DO DO I logo"
-              width={90}
-              height={24}
-              className="h-4 md:h-6 lg:h-8 w-auto"
-              priority
-            />
-          </Link>
+      {/* Main Header */}
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-stone">
+        <div className="wrap">
+          <nav className="flex items-center justify-between h-[78px] gap-6">
+            {/* Logo */}
+            <Link href="/" className="flex-shrink-0">
+              <Image
+                src="/logo.png"
+                alt="DO DO I"
+                width={90}
+                height={26}
+                className="h-[26px] w-auto"
+                priority
+              />
+            </Link>
 
-          {/* Desktop Navigation */}
-          {!isProductPage && (
-            <nav className="hidden md:flex items-center gap-8">
-              <Link
-                href="#productos"
-                onClick={(e) => handleSmoothScroll(e, "#productos")}
-                className="text-sm text-foreground hover:text-[#1f2937] transition"
+            {/* Desktop Navigation */}
+            <ul className="hidden lg:flex items-center gap-8 list-none">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-[14.5px] font-semibold text-taupe hover:text-foreground transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            {/* CTA + Mobile Menu */}
+            <div className="flex items-center gap-4">
+              <a
+                href={whatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex btn btn-cta !py-2.5 !px-5 !text-sm"
+                aria-label="Escribir por WhatsApp"
               >
-                Productos
-              </Link>
-              <Link
-                href="#sobre"
-                onClick={(e) => handleSmoothScroll(e, "#sobre")}
-                className="text-sm text-foreground hover:text-[#1f2937] transition"
+                Escribir por WhatsApp
+              </a>
+
+              {/* Mobile Menu Button */}
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="lg:hidden w-10 h-10 flex flex-col items-center justify-center gap-[5px] cursor-pointer"
+                aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+                aria-expanded={isMenuOpen}
               >
-                Sobre nosotros
-              </Link>
-              <Link
-                href="#faq"
-                onClick={(e) => handleSmoothScroll(e, "#faq")}
-                className="text-sm text-foreground hover:text-[#1f2937] transition"
-              >
-                Preguntas
-              </Link>
+                <span
+                  className={`block w-[22px] h-[2px] bg-foreground transition-transform duration-200 ${isMenuOpen ? "rotate-45 translate-y-[7px]" : ""}`}
+                />
+                <span
+                  className={`block w-[22px] h-[2px] bg-foreground transition-opacity duration-200 ${isMenuOpen ? "opacity-0" : ""}`}
+                />
+                <span
+                  className={`block w-[22px] h-[2px] bg-foreground transition-transform duration-200 ${isMenuOpen ? "-rotate-45 -translate-y-[7px]" : ""}`}
+                />
+              </button>
+            </div>
+          </nav>
+
+          {/* Mobile Navigation */}
+          {isMenuOpen && (
+            <nav className="lg:hidden py-5 border-t border-stone">
+              <ul className="flex flex-col gap-4 list-none">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="block text-[15px] font-semibold text-taupe hover:text-foreground transition-colors py-1"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+                <li className="pt-2">
+                  <a
+                    href={whatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-cta w-full justify-center"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Escribir por WhatsApp
+                  </a>
+                </li>
+              </ul>
             </nav>
           )}
-
-          {/* Actions */}
-          <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-muted rounded-full transition hidden md:block">
-              <Search size={20} className="text-foreground" />
-            </button>
-            <a
-              href="https://wa.me/+573001273555"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:bg-[#DADDE3] transition"
-            >
-              Escribir
-            </a>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2"
-            >
-              {isMenuOpen ? (
-                <X size={24} className="text-foreground" />
-              ) : (
-                <Menu size={24} className="text-foreground" />
-              )}
-            </button>
-          </div>
         </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && !isProductPage && (
-          <nav className="md:hidden mt-4 flex flex-col gap-4 pb-4">
-            <Link
-              href="#productos"
-              onClick={(e) => handleSmoothScroll(e, "#productos")}
-              className="text-sm text-foreground hover:text-[#1f2937] transition"
-            >
-              Productos
-            </Link>
-            <Link
-              href="#sobre"
-              onClick={(e) => handleSmoothScroll(e, "#sobre")}
-              className="text-sm text-foreground hover:text-[#1f2937] transition"
-            >
-              Sobre nosotros
-            </Link>
-            <Link
-              href="#faq"
-              onClick={(e) => handleSmoothScroll(e, "#faq")}
-              className="text-sm text-foreground hover:text-[#1f2937] transition"
-            >
-              Preguntas
-            </Link>
-          </nav>
-        )}
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

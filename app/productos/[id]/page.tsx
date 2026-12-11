@@ -1,197 +1,322 @@
-"use client";
-
-import { useState, useRef } from "react";
-import { notFound, useParams } from "next/navigation";
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { products, Product } from "@/lib/products";
+import {
+  products,
+  getProductById,
+  getRelatedProducts,
+  getProductWhatsAppLink,
+  getWhatsAppLink,
+  Product,
+} from "@/lib/products";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
-import RelatedProducts from "@/components/related-products";
+import WhatsAppFloat from "@/components/whatsapp-float";
+import ProductGallery from "@/components/product-gallery";
 
-function getProduct(id: string): Product | undefined {
-  return products.find((p) => p.id === parseInt(id));
+type Props = {
+  params: Promise<{ id: string }>;
+};
+
+export async function generateStaticParams() {
+  return products.map((product) => ({
+    id: product.id,
+  }));
 }
 
-function getRelatedProducts(currentProduct: Product, limit: number = 6): Product[] {
-  return products
-    .filter((p) => p.id !== currentProduct.id)
-    .slice(0, limit);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const product = getProductById(id);
+
+  if (!product) {
+    return {
+      title: "Producto no encontrado",
+    };
+  }
+
+  return {
+    title: `${product.shortName} ${product.priceFormatted}`,
+    description: `${product.name} - ${product.category}. ${product.tag || ""} Productos 100% originales SKIN1004 en Colombia. Compra por WhatsApp.`,
+    openGraph: {
+      title: `${product.shortName} | DO DO I`,
+      description: `${product.name} - ${product.priceFormatted}. Productos 100% originales SKIN1004 en Colombia.`,
+      images: [
+        {
+          url: product.image,
+          width: 800,
+          height: 800,
+          alt: product.name,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.shortName} | DO DO I`,
+      description: `${product.name} - ${product.priceFormatted}`,
+      images: [product.image],
+    },
+    alternates: {
+      canonical: `https://www.dodoiskin.com/productos/${product.id}`,
+    },
+  };
 }
 
-export default function ProductDetailPage() {
-  const params = useParams();
-  const product = getProduct(params.id as string);
+function ProductInfo({ product }: { product: Product }) {
+  return (
+    <div className="space-y-6">
+      {/* Category */}
+      <span className="eyebrow">{product.category}</span>
+
+      {/* Name */}
+      <h1 className="font-serif text-[clamp(28px,4vw,42px)] leading-[1.1]">
+        {product.name}
+      </h1>
+
+      {/* Price */}
+      <div className="font-serif text-[32px]">{product.priceFormatted}</div>
+
+      {/* Tag */}
+      {product.tag && (
+        <p className="text-muted-foreground text-[15px]">{product.tag}</p>
+      )}
+
+      {/* Description */}
+      {product.description && (
+        <div className="pt-2">
+          <h2 className="font-semibold text-foreground mb-2">Descripción</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            {product.description}
+          </p>
+        </div>
+      )}
+
+      {/* Benefits */}
+      {product.benefits && product.benefits.length > 0 && (
+        <div className="pt-2">
+          <h2 className="font-semibold text-foreground mb-2">Beneficios</h2>
+          <ul className="list-disc list-inside text-muted-foreground space-y-1">
+            {product.benefits.map((benefit, idx) => (
+              <li key={idx}>{benefit}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Key Ingredients */}
+      {product.keyIngredients && product.keyIngredients.length > 0 && (
+        <div className="pt-2">
+          <h2 className="font-semibold text-foreground mb-2">
+            Ingredientes clave
+          </h2>
+          <ul className="list-disc list-inside text-muted-foreground space-y-1">
+            {product.keyIngredients.map((ingredient, idx) => (
+              <li key={idx}>{ingredient}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* How to Use */}
+      {product.howToUse && (
+        <div className="pt-2">
+          <h2 className="font-semibold text-foreground mb-2">Modo de uso</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            {product.howToUse}
+          </p>
+        </div>
+      )}
+
+      {/* Volume */}
+      {product.volumeMl && (
+        <div className="pt-2">
+          <h2 className="font-semibold text-foreground mb-2">Contenido</h2>
+          <p className="text-muted-foreground">{product.volumeMl} ml</p>
+        </div>
+      )}
+
+      {/* Skin Type */}
+      {product.skinType && product.skinType.length > 0 && (
+        <div className="pt-2">
+          <h2 className="font-semibold text-foreground mb-2">Tipo de piel</h2>
+          <p className="text-muted-foreground capitalize">
+            {product.skinType.join(", ")}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QuantitySelector({
+  quantity,
+  onDecrease,
+  onIncrease,
+}: {
+  quantity: number;
+  onDecrease: () => void;
+  onIncrease: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-4">
+      <span className="text-sm font-semibold">Cantidad:</span>
+      <div className="flex items-center border border-stone rounded-full">
+        <button
+          onClick={onDecrease}
+          disabled={quantity <= 1}
+          className="w-10 h-10 flex items-center justify-center text-lg font-semibold disabled:opacity-40 hover:bg-sand transition-colors rounded-l-full"
+          aria-label="Disminuir cantidad"
+        >
+          −
+        </button>
+        <span className="w-10 text-center font-semibold">{quantity}</span>
+        <button
+          onClick={onIncrease}
+          className="w-10 h-10 flex items-center justify-center text-lg font-semibold hover:bg-sand transition-colors rounded-r-full"
+          aria-label="Aumentar cantidad"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ShippingInfo() {
+  return (
+    <div className="bg-sand rounded-2xl p-5 space-y-3 text-sm">
+      <h3 className="font-semibold text-foreground">Envío y pagos</h3>
+      <ul className="space-y-2 text-muted-foreground">
+        <li className="flex items-start gap-2">
+          <span className="text-taupe">✓</span>
+          Envíos a toda Colombia en 2–5 días hábiles
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="text-taupe">✓</span>
+          Pagos: Nequi, Bancolombia, Nu y llaves
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="text-taupe">✓</span>
+          Productos 100% originales SKIN1004
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="text-taupe">✓</span>
+          ¿Alguna duda? Escríbenos por WhatsApp
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+function RelatedProducts({ products }: { products: Product[] }) {
+  if (products.length === 0) return null;
+
+  return (
+    <section className="mt-20 pt-16 border-t border-stone">
+      <h2 className="font-serif text-[28px] mb-8">También te puede interesar</h2>
+      <div className="grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-sm:grid-cols-1">
+        {products.map((product) => (
+          <Link
+            key={product.id}
+            href={`/productos/${product.id}`}
+            className="group"
+          >
+            <div className="relative aspect-square rounded-2xl overflow-hidden bg-sand-light mb-4">
+              <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw"
+              />
+            </div>
+            <span className="text-xs tracking-[0.14em] uppercase text-taupe font-bold">
+              {product.category}
+            </span>
+            <h3 className="font-serif text-lg mt-1 group-hover:text-taupe transition-colors">
+              {product.shortName}
+            </h3>
+            <p className="font-serif text-xl mt-2">{product.priceFormatted}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default async function ProductPage({ params }: Props) {
+  const { id } = await params;
+  const product = getProductById(id);
 
   if (!product) {
     notFound();
   }
 
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
-  const [isZooming, setIsZooming] = useState(false);
-  const imageRef = useRef<HTMLDivElement>(null);
-  const relatedProducts = getRelatedProducts(product, 6);
-  const productImages = product.images && product.images.length > 0 
-    ? product.images 
-    : [product.image];
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!imageRef.current) return;
-    const rect = imageRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setMousePosition({ x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) });
-  };
-
-  const nextImage = () => {
-    setSelectedImageIndex((prev) => (prev + 1) % productImages.length);
-  };
-
-  const prevImage = () => {
-    setSelectedImageIndex((prev) => (prev - 1 + productImages.length) % productImages.length);
-  };
+  const relatedProducts = getRelatedProducts(product, 3);
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="py-12 px-4 md:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+      <main className="py-12 max-lg:py-8">
+        <div className="wrap">
           {/* Breadcrumb */}
-          <nav className="mb-8 text-sm text-muted-foreground">
-            <Link href="/" className="hover:text-foreground transition">
-              Inicio
-            </Link>
-            <span className="mx-2">/</span>
-            <Link href="/#productos" className="hover:text-foreground transition">
-              Productos
-            </Link>
-            <span className="mx-2">/</span>
-            <span className="text-foreground">{product.name}</span>
+          <nav
+            className="mb-8 text-sm text-muted-foreground"
+            aria-label="Breadcrumb"
+          >
+            <ol className="flex items-center gap-2">
+              <li>
+                <Link
+                  href="/"
+                  className="hover:text-foreground transition-colors"
+                >
+                  Inicio
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link
+                  href="/#tienda"
+                  className="hover:text-foreground transition-colors"
+                >
+                  Productos
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li className="text-foreground truncate max-w-[200px]">
+                {product.shortName}
+              </li>
+            </ol>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
-            {/* Images */}
-            <div className="space-y-4">
-              {/* Main Image */}
-              <div className="relative aspect-square rounded-lg overflow-hidden bg-muted group">
-                <div
-                  ref={imageRef}
-                  className="relative w-full h-full cursor-zoom-in"
-                  onMouseMove={handleMouseMove}
-                  onMouseEnter={() => setIsZooming(true)}
-                  onMouseLeave={() => setIsZooming(false)}
-                >
-                  <div
-                    className="relative w-full h-full"
-                    style={{
-                      transform: isZooming ? "scale(1.5)" : "scale(1)",
-                      transformOrigin: `${mousePosition.x}% ${mousePosition.y}%`,
-                      transition: "transform 0.1s ease-out",
-                    }}
-                  >
-                    <Image
-                      src={productImages[selectedImageIndex]}
-                      alt={product.name}
-                      fill
-                      className="object-cover"
-                      priority
-                    />
-                  </div>
-                </div>
+          <div className="grid grid-cols-2 gap-12 mb-16 max-lg:grid-cols-1 max-lg:gap-8">
+            {/* Product Gallery */}
+            <ProductGallery product={product} />
 
-                {/* Navigation Arrows */}
-                {productImages.length > 1 && (
-                  <>
-                    <button
-                      onClick={prevImage}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background text-foreground p-2 rounded-full shadow-lg transition-opacity opacity-100 cursor-pointer"
-                      aria-label="Imagen anterior"
-                    >
-                      <ChevronLeft size={24} />
-                    </button>
-                    <button
-                      onClick={nextImage}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background text-foreground p-2 rounded-full shadow-lg transition-opacity opacity-100 cursor-pointer"
-                      aria-label="Imagen siguiente"
-                    >
-                      <ChevronRight size={24} />
-                    </button>
-                  </>
-                )}
-              </div>
+            {/* Product Details */}
+            <div className="space-y-8 max-lg:mt-4">
+              <ProductInfo product={product} />
 
-              {/* Thumbnail Images */}
-              {productImages.length > 1 && (
-                <div className="grid grid-cols-4 gap-4">
-                  {productImages.map((img, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() => setSelectedImageIndex(idx)}
-                      className={`relative aspect-square rounded-lg overflow-hidden bg-muted cursor-pointer transition-all ${
-                        selectedImageIndex === idx
-                          ? "ring-2 ring-foreground opacity-100"
-                          : "hover:opacity-80 opacity-60"
-                      }`}
-                    >
-                      <Image
-                        src={img}
-                        alt={`${product.name} - Vista ${idx + 1}`}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+              {/* Quantity + CTA */}
+              <ProductActions product={product} />
 
-            {/* Product Info */}
-            <div className="space-y-6 mt-4 lg:mt-0">
-              {/* Category */}
-              <p className="text-xs text-[#1f2937] font-semibold uppercase tracking-wider">
-                {product.category}
-              </p>
-
-              {/* Name */}
-              <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-                {product.name}
-              </h1>
-
-              {/* Price */}
-              <div className="text-3xl font-bold text-foreground">
-                {product.price}
-              </div>
-
-              {/* Description */}
-              <div className="space-y-2">
-                <h2 className="text-lg font-semibold text-foreground">
-                  Descripción
-                </h2>
-                <p className="text-muted-foreground leading-relaxed">
-                  {product.description}
-                </p>
-              </div>
-
-              {/* CTA Button */}
-              <a
-                href={`https://wa.me/+573001273555?text=Hola, me interesa el producto: ${encodeURIComponent(product.name)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block w-full md:w-auto px-8 py-4 bg-primary text-primary-foreground rounded-full font-semibold text-lg hover:bg-[#DADDE3] transition text-center"
-              >
-                Consultar por WhatsApp
-              </a>
+              {/* Shipping Info */}
+              <ShippingInfo />
             </div>
           </div>
 
           {/* Related Products */}
-          <RelatedProducts products={relatedProducts} currentProductId={product.id} />
+          <RelatedProducts products={relatedProducts} />
         </div>
       </main>
       <Footer />
+      <WhatsAppFloat />
     </div>
   );
 }
 
+function ProductActions({ product }: { product: Product }) {
+  return <ProductActionsClient product={product} />;
+}
+
+import ProductActionsClient from "@/components/product-actions-client";

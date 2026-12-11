@@ -1,71 +1,106 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { ChevronDown } from "lucide-react"
+import { useState } from "react";
+import { getWhatsAppLink } from "@/lib/products";
+
+const FAQS = [
+  {
+    question: "¿Los productos son 100% originales?",
+    answer:
+      "Sí, todos nuestros productos SKIN1004 son 100% originales y llegan directamente del fabricante con garantía de autenticidad.",
+  },
+  {
+    question: "¿Hacen envíos a todo el país?",
+    answer:
+      "Sí, realizamos envíos a toda Colombia. Los tiempos varían según tu ubicación, generalmente de 2-5 días hábiles.",
+  },
+  {
+    question: "¿Me ayudan a armar una rutina según mi tipo de piel?",
+    answer:
+      "Sí. Escríbenos por WhatsApp, cuéntanos cómo es tu piel y te ayudamos a elegir los productos que mejor te funcionan.",
+  },
+  {
+    question: "¿Cómo pago mi pedido?",
+    answer:
+      "Aceptamos pagos por Nequi, Bancolombia, Nu y llaves. Todo se coordina por WhatsApp con seguridad.",
+  },
+  {
+    question: "¿Qué hago si tengo un problema con mi pedido?",
+    answer:
+      "Escríbenos por WhatsApp y te ayudamos a resolverlo. Estamos para acompañarte en todo momento.",
+  },
+  {
+    question: "¿Ofrecen muestras o kits de inicio?",
+    answer:
+      "Sí, disponemos de kits especiales para que comiences tu rutina con confianza. Consúltanos por WhatsApp.",
+  },
+];
 
 export default function FAQSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0)
-
-  const faqs = [
-    {
-      question: "¿Los productos son 100% originales?",
-      answer:
-        "Sí, somos distribuidores oficiales de SKIN1004. Todos nuestros productos llegan directamente del fabricante y cuentan con garantía de autenticidad.",
-    },
-    {
-      question: "¿Hacen envíos a todo el país?",
-      answer:
-        "Sí, realizamos envíos a toda Colombia. Los tiempos varían según tu ubicación, generalmente de 2-5 días hábiles.",
-    },
-    {
-      question: "¿Me ayudan a armar una rutina según mi tipo de piel?",
-      answer:
-        "Por supuesto, ese es nuestro fuerte. Nuestro equipo te asesorará personalmente por WhatsApp para crear tu rutina ideal.",
-    },
-    {
-      question: "¿Cómo pago mi pedido?",
-      answer:
-        "Aceptamos transferencia bancaria, Nequi, Daviplata y otros métodos. Todo se coordina por WhatsApp con seguridad.",
-    },
-    {
-      question: "¿Puedo devolver un producto?",
-      answer:
-        "Sí, contamos con política de devolución en los primeros 15 días si el producto no cumple con tus expectativas.",
-    },
-    {
-      question: "¿Ofrecen muestras o kits de inicio?",
-      answer: "Sí, disponemos de kits especiales para que comiences tu rutina con confianza. Consúltanos por WhatsApp.",
-    },
-  ]
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const whatsAppUrl = getWhatsAppLink(
+    "Hola DO DO I, quiero asesoría para mi rutina de skincare"
+  );
 
   return (
-    <section id="faq" className="py-24 px-4 md:px-6 lg:px-8 bg-muted/30">
-      <div className="max-w-3xl mx-auto">
-        <h2 className="text-4xl md:text-5xl font-bold text-center text-foreground mb-16">Preguntas frecuentes</h2>
+    <section id="faq" className="py-26 bg-white border-t border-stone max-lg:py-17">
+      <div className="wrap">
+        <div className="grid grid-cols-[0.7fr_1.3fr] gap-20 max-lg:grid-cols-1 max-lg:gap-10">
+          {/* Left Column */}
+          <div>
+            <span className="eyebrow">Preguntas frecuentes</span>
+            <h2 className="font-serif text-[clamp(34px,4vw,52px)] mt-3.5 mb-4.5">
+              Resolvemos tus dudas
+            </h2>
+            <p className="text-muted-foreground mb-6.5">
+              ¿Algo más? Escríbenos y respondemos por WhatsApp.
+            </p>
+            <a
+              href={whatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline"
+            >
+              Preguntar por WhatsApp
+            </a>
+          </div>
 
-        <div className="space-y-4">
-          {faqs.map((faq, idx) => (
-            <div key={idx} className="border border-border rounded-lg overflow-hidden bg-background transition">
-              <button
-                onClick={() => setOpenIndex(openIndex === idx ? null : idx)}
-                className="w-full px-6 py-4 flex items-center justify-between hover:bg-muted/50 transition"
+          {/* Right Column - FAQs */}
+          <div>
+            {FAQS.map((faq, idx) => (
+              <details
+                key={idx}
+                open={openIndex === idx}
+                className="border-t border-stone py-6 last:border-b"
               >
-                <span className="font-semibold text-foreground text-left">{faq.question}</span>
-                <ChevronDown
-                  size={20}
-                  className={`text-[#1f2937] transition-transform ${openIndex === idx ? "rotate-180" : ""}`}
-                />
-              </button>
-
-              {openIndex === idx && (
-                <div className="px-6 py-4 bg-muted/20 border-t border-border">
-                  <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
-                </div>
-              )}
-            </div>
-          ))}
+                <summary
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setOpenIndex(openIndex === idx ? null : idx);
+                  }}
+                  className="list-none cursor-pointer font-serif text-[22px] flex justify-between gap-5 items-center"
+                >
+                  {faq.question}
+                  <span
+                    className="text-taupe text-[26px] font-sans transition-transform duration-200"
+                    style={{
+                      transform:
+                        openIndex === idx ? "rotate(45deg)" : "rotate(0deg)",
+                    }}
+                  >
+                    +
+                  </span>
+                </summary>
+                {openIndex === idx && (
+                  <p className="mt-3 text-muted-foreground max-w-[620px]">
+                    {faq.answer}
+                  </p>
+                )}
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>
-  )
+  );
 }
