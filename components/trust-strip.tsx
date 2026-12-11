@@ -5,7 +5,7 @@ export default function TrustStrip() {
     { title: "Asesoría personalizada", desc: "Según tu tipo de piel" },
     {
       title: "Pagos seguros",
-      desc: "Nequi, Bancolombia, Nu y llaves",
+      desc: "Nequi, Bancolombia, Nu y Bre-B",
     },
   ];
 

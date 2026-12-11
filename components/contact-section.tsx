@@ -82,7 +82,7 @@ export default function ContactSection() {
   return (
     <section id="contacto" className="py-26 bg-sand max-lg:py-17">
       <div className="wrap">
-        <div className="grid grid-cols-2 gap-16 items-start max-lg:grid-cols-1 max-lg:gap-10">
+        <div className="grid grid-cols-2 gap-16 items-center max-lg:grid-cols-1 max-lg:gap-10">
           {/* Left Column - Form */}
           <div>
             <span className="eyebrow">Contáctanos</span>
@@ -245,7 +245,7 @@ export default function ContactSection() {
           </div>
 
           {/* Right Column - WhatsApp Alternative */}
-          <div className="bg-white rounded-3xl p-8 border border-stone max-lg:order-first">
+          <div className="bg-white rounded-3xl p-10 border border-stone max-lg:order-first max-lg:p-8">
             <div className="text-center">
               <div className="w-20 h-20 bg-sand rounded-full flex items-center justify-center mx-auto mb-6">
                 <WhatsAppIcon className="w-10 h-10 text-foreground" />

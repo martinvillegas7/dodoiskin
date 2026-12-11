@@ -39,7 +39,8 @@ const STEPS = [
 const PAYMENT_METHODS = [
   "Nequi",
   "Bancolombia",
-  "Nu y llaves",
+  "Nu",
+  "Bre-B",
   "Envíos 2–5 días hábiles",
 ];
 

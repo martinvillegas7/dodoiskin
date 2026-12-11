@@ -22,7 +22,7 @@ const FAQS = [
   {
     question: "¿Cómo pago mi pedido?",
     answer:
-      "Aceptamos pagos por Nequi, Bancolombia, Nu y llaves. Todo se coordina por WhatsApp con seguridad.",
+      "Aceptamos pagos por Nequi, Bancolombia, Nu y Bre-B. Todo se coordina por WhatsApp con seguridad.",
   },
   {
     question: "¿Qué hago si tengo un problema con mi pedido?",

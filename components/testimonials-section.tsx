@@ -14,6 +14,13 @@ const testimonials: Testimonial[] = [
     rating: 5,
   },
   {
+    name: "Ana Isabel Aristizábal",
+    skinType: "Piel mixta",
+    comment:
+      "La asesoría personalizada fue clave. Me recomendaron una rutina perfecta para mí.",
+    rating: 5,
+  },
+  {
     name: "Martín Villegas",
     skinType: "Piel grasa",
     comment:

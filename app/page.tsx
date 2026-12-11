@@ -9,7 +9,6 @@ import TestimonialsSection from "@/components/testimonials-section";
 import AboutSection from "@/components/about-section";
 import FAQSection from "@/components/faq-section";
 import ContactSection from "@/components/contact-section";
-import FinalCTA from "@/components/final-cta";
 import Footer from "@/components/footer";
 import WhatsAppFloat from "@/components/whatsapp-float";
 
@@ -28,7 +27,6 @@ export default function Home() {
         <AboutSection />
         <FAQSection />
         <ContactSection />
-        <FinalCTA />
       </main>
       <Footer />
       <WhatsAppFloat />
