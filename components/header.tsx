@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: "/#comprar", label: "Cómo comprar" },
   { href: "/#nosotros", label: "Nosotros" },
   { href: "/#faq", label: "Preguntas" },
+  { href: "/#contacto", label: "Contacto" },
 ];
 
 export default function Header() {
