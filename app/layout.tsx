@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s | DO DO I",
   },
   description:
-    "Distribuidor oficial de SKIN1004 en Colombia. Skincare coreano original con asesoría personalizada por WhatsApp. Envíos a toda Colombia.",
+    "Productos 100% originales SKIN1004 en Colombia. Skincare coreano original con asesoría personalizada por WhatsApp. Envíos a toda Colombia.",
   keywords: [
     "skincare coreano",
     "SKIN1004",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     siteName: "DO DO I",
     title: "DO DO I · Skincare coreano original SKIN1004 en Colombia",
     description:
-      "Distribuidor oficial de SKIN1004 en Colombia. Skincare coreano original con asesoría personalizada por WhatsApp.",
+      "Productos 100% originales SKIN1004 en Colombia. Skincare coreano original con asesoría personalizada por WhatsApp.",
     images: [
       {
         url: "/og-image.png",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "DO DO I · Skincare coreano original SKIN1004 en Colombia",
     description:
-      "Distribuidor oficial de SKIN1004 en Colombia. Asesoría personalizada por WhatsApp.",
+      "Productos 100% originales SKIN1004 en Colombia. Asesoría personalizada por WhatsApp.",
     images: ["/og-image.png"],
   },
   robots: {

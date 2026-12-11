@@ -7,7 +7,7 @@ const FAQS = [
   {
     question: "¿Los productos son 100% originales?",
     answer:
-      "Sí, somos distribuidores oficiales de SKIN1004. Todos nuestros productos llegan directamente del fabricante y cuentan con garantía de autenticidad.",
+      "Sí, todos nuestros productos SKIN1004 son 100% originales y llegan directamente del fabricante con garantía de autenticidad.",
   },
   {
     question: "¿Hacen envíos a todo el país?",
@@ -22,12 +22,12 @@ const FAQS = [
   {
     question: "¿Cómo pago mi pedido?",
     answer:
-      "Aceptamos transferencia bancaria, Nequi, Daviplata y otros métodos. Todo se coordina por WhatsApp con seguridad.",
+      "Aceptamos pagos por Nequi, Bancolombia, Nu y llaves. Todo se coordina por WhatsApp con seguridad.",
   },
   {
-    question: "¿Puedo devolver un producto?",
+    question: "¿Qué hago si tengo un problema con mi pedido?",
     answer:
-      "Sí, contamos con política de devolución en los primeros 15 días si el producto no cumple con tus expectativas.",
+      "Escríbenos por WhatsApp y te ayudamos a resolverlo. Estamos para acompañarte en todo momento.",
   },
   {
     question: "¿Ofrecen muestras o kits de inicio?",

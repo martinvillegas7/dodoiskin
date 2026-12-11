@@ -37,10 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${product.shortName} ${product.priceFormatted}`,
-    description: `${product.name} - ${product.category}. ${product.tag || ""} Distribuidor oficial SKIN1004 en Colombia. Compra por WhatsApp.`,
+    description: `${product.name} - ${product.category}. ${product.tag || ""} Productos 100% originales SKIN1004 en Colombia. Compra por WhatsApp.`,
     openGraph: {
       title: `${product.shortName} | DO DO I`,
-      description: `${product.name} - ${product.priceFormatted}. Distribuidor oficial SKIN1004 en Colombia.`,
+      description: `${product.name} - ${product.priceFormatted}. Productos 100% originales SKIN1004 en Colombia.`,
       images: [
         {
           url: product.image,
@@ -185,7 +185,7 @@ function QuantitySelector({
 function ShippingInfo() {
   return (
     <div className="bg-sand rounded-2xl p-5 space-y-3 text-sm">
-      <h3 className="font-semibold text-foreground">Envío y devoluciones</h3>
+      <h3 className="font-semibold text-foreground">Envío y pagos</h3>
       <ul className="space-y-2 text-muted-foreground">
         <li className="flex items-start gap-2">
           <span className="text-taupe">✓</span>
@@ -193,15 +193,15 @@ function ShippingInfo() {
         </li>
         <li className="flex items-start gap-2">
           <span className="text-taupe">✓</span>
-          Devolución en 15 días si el producto no cumple expectativas
+          Pagos: Nequi, Bancolombia, Nu y llaves
         </li>
         <li className="flex items-start gap-2">
           <span className="text-taupe">✓</span>
-          Pagos: transferencia, Nequi, Daviplata
+          Productos 100% originales SKIN1004
         </li>
         <li className="flex items-start gap-2">
           <span className="text-taupe">✓</span>
-          100% original, distribuidores oficiales SKIN1004
+          ¿Alguna duda? Escríbenos por WhatsApp
         </li>
       </ul>
     </div>

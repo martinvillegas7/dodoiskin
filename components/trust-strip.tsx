@@ -1,11 +1,11 @@
 export default function TrustStrip() {
   const items = [
-    { title: "Distribuidor oficial", desc: "Productos SKIN1004 originales" },
+    { title: "100% originales", desc: "Productos SKIN1004 originales" },
     { title: "Envíos a toda Colombia", desc: "2–5 días hábiles" },
     { title: "Asesoría personalizada", desc: "Según tu tipo de piel" },
     {
-      title: "Devolución en 15 días",
-      desc: "Pago por Nequi, Daviplata o transferencia",
+      title: "Pagos seguros",
+      desc: "Nequi, Bancolombia, Nu y llaves",
     },
   ];
 

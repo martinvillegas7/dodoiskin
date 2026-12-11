@@ -28,7 +28,7 @@ export default function Header() {
         <span className="text-foreground font-semibold">
           Envíos a toda Colombia
         </span>{" "}
-        · Asesoría personalizada por WhatsApp · Distribuidor oficial SKIN1004
+        · Asesoría personalizada por WhatsApp · Productos 100% originales SKIN1004
       </div>
 
       {/* Main Header */}

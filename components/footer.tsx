@@ -106,7 +106,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>dodoiskincare1009@gmail.com</li>
-              <li>Pagos: transferencia, Nequi, Daviplata</li>
+              <li>Pagos: Nequi, Bancolombia, Nu y llaves</li>
             </ul>
           </div>
         </div>
@@ -114,7 +114,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="flex justify-between pt-7 text-[13px] gap-5 flex-wrap">
           <span>© {currentYear} DO DO I. Todos los derechos reservados.</span>
-          <span>Distribuidor oficial SKIN1004 · Envíos a toda Colombia</span>
+          <span>Productos 100% originales SKIN1004 · Envíos a toda Colombia</span>
         </div>
       </div>
     </footer>

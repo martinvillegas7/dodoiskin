@@ -27,7 +27,7 @@ export default function Hero() {
           {/* Left Content */}
           <div>
             <span className="eyebrow">
-              Distribuidor oficial de SKIN1004 en Colombia
+              Productos 100% originales SKIN1004 en Colombia
             </span>
 
             <h1 className="font-serif text-[clamp(46px,5.6vw,80px)] mt-5 mb-6 max-sm:text-[44px]">
@@ -60,7 +60,7 @@ export default function Hero() {
             {/* Shipping Note */}
             <div className="mt-7 text-[13.5px] text-muted-foreground flex items-center gap-2.5">
               <span className="w-2 h-2 rounded-full bg-taupe inline-block" />
-              Envíos en 2–5 días hábiles · Devoluciones en 15 días
+              Envíos en 2–5 días hábiles a toda Colombia
             </div>
           </div>
 

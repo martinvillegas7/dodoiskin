@@ -37,9 +37,9 @@ const STEPS = [
 ];
 
 const PAYMENT_METHODS = [
-  "Transferencia",
   "Nequi",
-  "Daviplata",
+  "Bancolombia",
+  "Nu y llaves",
   "Envíos 2–5 días hábiles",
 ];
 

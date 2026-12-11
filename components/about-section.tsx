@@ -2,7 +2,7 @@ import Image from "next/image";
 import { getWhatsAppLink } from "@/lib/products";
 
 const FEATURES = [
-  "Productos originales, distribuidores oficiales de SKIN1004",
+  "Productos 100% originales SKIN1004",
   "Asesoría personalizada según tu tipo de piel",
   "Envíos a nivel nacional, rápidos y seguros",
 ];
