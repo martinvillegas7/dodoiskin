@@ -1,39 +1,59 @@
-"use client";
-
 import Link from "next/link";
+import Image from "next/image";
+import { getWhatsAppLink } from "@/lib/products";
 
 export default function Footer() {
+  const currentYear = new Date().getFullYear();
+  const whatsAppUrl = getWhatsAppLink(
+    "Hola DO DO I, quiero asesoría para mi rutina de skincare"
+  );
+
   return (
-    <footer className="bg-foreground text-background py-16 px-4 md:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+    <footer className="bg-charcoal text-[#C4BDB5] pt-20 pb-9">
+      <div className="wrap">
+        <div className="grid grid-cols-[1.4fr_1fr_1fr_1.2fr] gap-12 pb-14 border-b border-white/[0.12] max-lg:grid-cols-2 max-lg:gap-9 max-sm:grid-cols-1">
           {/* Brand */}
-          <div className="space-y-4">
-            <h3 className="text-2xl font-bold">DO DO I</h3>
-            <p className="text-sm text-background/80">
-              Skincare coreano original para tu rutina diaria.
+          <div>
+            <Image
+              src="/logo.png"
+              alt="DO DO I"
+              width={90}
+              height={26}
+              className="h-[26px] w-auto brightness-0 invert mb-5"
+            />
+            <p className="text-[14.5px] max-w-[280px]">
+              Skincare coreano original para tu rutina diaria. Belleza
+              consciente, piel real.
             </p>
           </div>
 
-          {/* Links */}
-          <div className="space-y-3">
-            <h4 className="font-semibold">Navegación</h4>
-            <ul className="space-y-2 text-sm">
+          {/* Navigation */}
+          <div>
+            <h4 className="text-white font-serif font-normal text-lg mb-4">
+              Navegación
+            </h4>
+            <ul className="space-y-2.5 text-[14.5px] list-none">
               <li>
                 <Link
-                  href="#productos"
-                  className="hover:text-[#1f2937] transition"
+                  href="/#tienda"
+                  className="hover:text-sand-light transition-colors"
                 >
                   Productos
                 </Link>
               </li>
               <li>
-                <Link href="#sobre" className="hover:text-primary transition">
+                <Link
+                  href="/#nosotros"
+                  className="hover:text-sand-light transition-colors"
+                >
                   Sobre nosotros
                 </Link>
               </li>
               <li>
-                <Link href="#faq" className="hover:text-primary transition">
+                <Link
+                  href="/#faq"
+                  className="hover:text-sand-light transition-colors"
+                >
                   Preguntas
                 </Link>
               </li>
@@ -41,25 +61,27 @@ export default function Footer() {
           </div>
 
           {/* Social */}
-          <div className="space-y-3">
-            <h4 className="font-semibold">Síguenos</h4>
-            <ul className="space-y-2 text-sm">
+          <div>
+            <h4 className="text-white font-serif font-normal text-lg mb-4">
+              Síguenos
+            </h4>
+            <ul className="space-y-2.5 text-[14.5px] list-none">
               <li>
                 <a
-                  href="https://instagram.com/dodo_iskin"
+                  href="https://www.instagram.com/dodo_iskin/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#1f2937] transition"
+                  className="hover:text-sand-light transition-colors"
                 >
-                  Instagram
+                  Instagram @dodo_iskin
                 </a>
               </li>
               <li>
                 <a
-                  href="https://wa.me/+573001273555"
+                  href={whatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#1f2937] transition"
+                  className="hover:text-sand-light transition-colors"
                 >
                   WhatsApp
                 </a>
@@ -68,27 +90,31 @@ export default function Footer() {
           </div>
 
           {/* Contact */}
-          <div className="space-y-3">
-            <h4 className="font-semibold">Contacto</h4>
-            <ul className="space-y-2 text-sm">
+          <div>
+            <h4 className="text-white font-serif font-normal text-lg mb-4">
+              Contacto
+            </h4>
+            <ul className="space-y-2.5 text-[14.5px] list-none">
               <li>
                 <a
-                  href="https://wa.me/+573001273555"
+                  href={whatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#1f2937] transition"
+                  className="hover:text-sand-light transition-colors"
                 >
-                  Escríbenos por WhatsApp
+                  +57 300 127 3555
                 </a>
               </li>
-              <li>Email: dodoiskincare1009@gmail.com</li>
+              <li>dodoiskincare1009@gmail.com</li>
+              <li>Pagos: transferencia, Nequi, Daviplata</li>
             </ul>
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-background/20 pt-8 text-center text-sm text-background/70">
-          <p>© 2025 DO DO I. Todos los derechos reservados.</p>
+        {/* Bottom Bar */}
+        <div className="flex justify-between pt-7 text-[13px] gap-5 flex-wrap">
+          <span>© {currentYear} DO DO I. Todos los derechos reservados.</span>
+          <span>Distribuidor oficial SKIN1004 · Envíos a toda Colombia</span>
         </div>
       </div>
     </footer>

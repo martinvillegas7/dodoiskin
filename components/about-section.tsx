@@ -1,56 +1,86 @@
-"use client";
+import Image from "next/image";
+import { getWhatsAppLink } from "@/lib/products";
+
+const FEATURES = [
+  "Productos originales, distribuidores oficiales de SKIN1004",
+  "Asesoría personalizada según tu tipo de piel",
+  "Envíos a nivel nacional, rápidos y seguros",
+];
 
 export default function AboutSection() {
+  const whatsAppUrl = getWhatsAppLink(
+    "Hola DO DO I, quiero asesoría para mi rutina de skincare"
+  );
+
   return (
-    <section id="sobre" className="py-24 px-4 md:px-6 lg:px-8 bg-muted/30">
-      <div className="max-w-3xl mx-auto text-center space-y-12">
-        <div className="space-y-4">
-          <h2 className="text-4xl md:text-5xl font-bold text-foreground">
-            Sobre DO DO I
-          </h2>
-          <p className="text-lg text-muted-foreground leading-relaxed">
-            Somos una marca enfocada en traer skincare coreano original y de
-            calidad a Colombia. Creemos que la belleza verdadera viene del
-            cuidado consistente y los ingredientes adecuados.
-          </p>
-        </div>
-
-        {/* Key Points */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8">
-          {[
-            {
-              icon: "✓",
-              title: "Productos 100% originales",
-              desc: "Distribuidores oficiales de SKIN1004",
-            },
-            {
-              icon: "✓",
-              title: "Asesoría personalizada",
-              desc: "Según tu tipo de piel",
-            },
-            {
-              icon: "✓",
-              title: "Envíos a nivel nacional",
-              desc: "Rápidos y seguros",
-            },
-          ].map((item, idx) => (
-            <div key={idx} className="space-y-2">
-              <div className="text-3xl text-[#1f2937]">{item.icon}</div>
-              <h3 className="font-semibold text-foreground">{item.title}</h3>
-              <p className="text-sm text-muted-foreground">{item.desc}</p>
+    <section id="nosotros" className="py-26 bg-white max-lg:py-17">
+      <div className="wrap">
+        <div className="grid grid-cols-2 gap-20 items-center max-lg:grid-cols-1 max-lg:gap-10">
+          {/* Left - Images */}
+          <div className="relative h-[640px] max-lg:h-[440px]">
+            {/* Main Image */}
+            <div className="absolute left-0 top-0 w-[68%] h-[80%] rounded-[28px] overflow-hidden">
+              <Image
+                src="/toda-piel.jpg"
+                alt="Skincare para todo tipo de piel"
+                fill
+                className="object-cover"
+                sizes="(max-width: 980px) 60vw, 35vw"
+              />
             </div>
-          ))}
-        </div>
 
-        {/* CTA */}
-        <a
-          href="https://wa.me/+573001273555"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block px-8 py-3 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-[#DADDE3] transition"
-        >
-          Hablar con una asesora por WhatsApp
-        </a>
+            {/* Overlay Image */}
+            <div className="absolute right-0 bottom-0 w-[48%] h-[52%] rounded-[28px] overflow-hidden border-8 border-white">
+              <Image
+                src="/filosofia2.png"
+                alt="Nuestra filosofía"
+                fill
+                className="object-cover"
+                sizes="(max-width: 980px) 40vw, 25vw"
+              />
+            </div>
+          </div>
+
+          {/* Right - Content */}
+          <div>
+            <span className="eyebrow">Sobre DO DO I</span>
+            <h2 className="font-serif text-[clamp(34px,4vw,52px)] mt-3.5 mb-6">
+              Skincare coreano original, con acompañamiento real.
+            </h2>
+
+            <p className="text-muted-foreground text-[16.5px] mb-4.5">
+              Somos una marca enfocada en traer skincare coreano original y de
+              calidad a Colombia. Creemos que la belleza verdadera viene del
+              cuidado consistente y los ingredientes adecuados.
+            </p>
+
+            <p className="text-muted-foreground text-[16.5px] mb-6.5">
+              Priorizamos ingredientes suaves pero efectivos, rutinas
+              sostenibles y un enfoque en el cuidado a largo plazo.
+            </p>
+
+            {/* Features List */}
+            <ul className="list-none space-y-3.5 mb-8.5">
+              {FEATURES.map((feature, idx) => (
+                <li key={idx} className="flex gap-3.5 items-start font-semibold">
+                  <span className="flex-none w-6.5 h-6.5 rounded-full bg-sand-light border border-stone flex items-center justify-center text-foreground text-[13px] mt-0.5">
+                    ✓
+                  </span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+
+            <a
+              href={whatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-cta"
+            >
+              Hablar con una asesora
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   );

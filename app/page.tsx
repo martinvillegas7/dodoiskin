@@ -1,48 +1,35 @@
 import Header from "@/components/header";
 import Hero from "@/components/hero";
-import VisualBlocks from "@/components/visual-blocks";
-import AboutSection from "@/components/about-section";
-import PhilosophySection from "@/components/philosophy-section";
-import BenefitsSection from "@/components/benefits-section";
+import TrustStrip from "@/components/trust-strip";
+import ConcernsSection from "@/components/concerns-section";
 import ProductsSection from "@/components/products-section";
+import RoutineSection from "@/components/routine-section";
 import HowToBuySection from "@/components/how-to-buy-section";
 import TestimonialsSection from "@/components/testimonials-section";
+import AboutSection from "@/components/about-section";
 import FAQSection from "@/components/faq-section";
-import SectionWrapper from "@/components/section-wrapper";
-// import Newsletter from "@/components/newsletter";
+import FinalCTA from "@/components/final-cta";
 import Footer from "@/components/footer";
+import WhatsAppFloat from "@/components/whatsapp-float";
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <Hero />
-      <SectionWrapper>
+      <main>
+        <Hero />
+        <TrustStrip />
+        <ConcernsSection />
         <ProductsSection />
-      </SectionWrapper>
-      <SectionWrapper delay={100}>
-        <AboutSection />
-      </SectionWrapper>
-      <SectionWrapper delay={200}>
-        <VisualBlocks />
-      </SectionWrapper>
-      <SectionWrapper delay={100}>
-        <PhilosophySection />
-      </SectionWrapper>
-      <SectionWrapper delay={200}>
-        <BenefitsSection />
-      </SectionWrapper>
-      <SectionWrapper delay={100}>
+        <RoutineSection />
         <HowToBuySection />
-      </SectionWrapper>
-      <SectionWrapper delay={200}>
         <TestimonialsSection />
-      </SectionWrapper>
-      <SectionWrapper delay={100}>
+        <AboutSection />
         <FAQSection />
-      </SectionWrapper>
-      {/* <Newsletter /> */}
+        <FinalCTA />
+      </main>
       <Footer />
+      <WhatsAppFloat />
     </div>
   );
 }

@@ -1,66 +1,68 @@
-"use client";
+interface Testimonial {
+  name: string;
+  skinType: string;
+  comment: string;
+  rating: number;
+}
+
+const testimonials: Testimonial[] = [
+  {
+    name: "Manuela Sánchez",
+    skinType: "Piel sensible",
+    comment:
+      "Finalmente encontré productos que respetan mi piel. Los cambios son notables en dos semanas.",
+    rating: 5,
+  },
+  {
+    name: "Martín Villegas",
+    skinType: "Piel grasa",
+    comment:
+      "Creía que skincare no era para mí hasta que probé DO DO I. Ahora es mi ritual diario.",
+    rating: 5,
+  },
+];
 
 export default function TestimonialsSection() {
-  const testimonials = [
-    {
-      name: "Manuela Sánchez",
-      type: "Piel sensible",
-      comment:
-        "Finalmente encontré productos que respetan mi piel. Los cambios son notables en dos semanas.",
-      rating: 5,
-    },
-    {
-      name: "Ana Isabel Aristizábal",
-      type: "Piel mixta",
-      description:
-        "La asesoría personalizada fue clave. Me recomendaron una rutina perfecta para mí.",
-      rating: 5,
-    },
-    {
-      name: "Martín Villegas",
-      type: "Piel grasa",
-      comment:
-        "Creía que skincare no era para mí hasta que probé DO DO I. Ahora es mi ritual diario.",
-      rating: 5,
-    },
-  ];
+  const validTestimonials = testimonials.filter(
+    (t) => t.comment && t.comment.trim().length > 0
+  );
+
+  if (validTestimonials.length === 0) {
+    return null;
+  }
 
   return (
-    <section className="py-24 px-4 md:px-6 lg:px-8 bg-background">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-4xl md:text-5xl font-bold text-center text-foreground mb-16">
-          Lo que dicen nuestras clientes
-        </h2>
+    <section className="py-26 bg-white max-lg:py-17">
+      <div className="wrap">
+        {/* Section Header */}
+        <div className="flex justify-between items-end gap-10 mb-13 max-lg:flex-col max-lg:items-start max-lg:gap-3.5 max-lg:mb-9">
+          <div>
+            <span className="eyebrow">Lo que dicen nuestras clientes</span>
+            <h2 className="font-serif text-[clamp(34px,4vw,52px)] mt-3.5 max-w-[640px]">
+              Voces reales de DO DO I
+            </h2>
+          </div>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {testimonials.map((testimonial, idx) => (
+        {/* Testimonials Grid */}
+        <div className="grid grid-cols-3 gap-6 max-lg:grid-cols-1">
+          {validTestimonials.map((testimonial, idx) => (
             <div
               key={idx}
-              className="p-8 bg-muted/50 rounded-xl border border-border space-y-4"
+              className="border-[1.5px] border-dashed border-dash rounded-3xl p-9 px-7.5 text-center min-h-[220px] flex flex-col justify-center items-center gap-2.5 bg-sand"
             >
-              {/* Rating */}
-              <div className="flex gap-1">
-                {Array.from({ length: testimonial.rating }).map((_, i) => (
-                  <span key={i} className="text-[#1f2937] text-lg">
-                    ★
-                  </span>
-                ))}
-              </div>
-
-              {/* Comment */}
-              <p className="text-foreground italic leading-relaxed">
-                "{testimonial.comment}"
+              <span className="font-serif text-[60px] leading-[0.6] text-dash">
+                "
+              </span>
+              <p className="text-foreground italic text-[15px] leading-relaxed max-w-[280px]">
+                {testimonial.comment}
               </p>
-
-              {/* Author */}
-              <div className="space-y-1">
-                <p className="font-semibold text-foreground">
-                  {testimonial.name}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {testimonial.type}
-                </p>
-              </div>
+              <span className="text-xs tracking-[0.16em] uppercase text-taupe font-bold mt-2">
+                {testimonial.name}
+              </span>
+              <span className="text-muted-foreground text-[13.5px]">
+                {testimonial.skinType}
+              </span>
             </div>
           ))}
         </div>
