@@ -114,7 +114,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>dodoiskincare1009@gmail.com</li>
-              <li>Pagos: Nequi, Bancolombia, Nu y llaves</li>
+              <li>Pagos: Nequi, Bancolombia, Nu y Bre-B</li>
             </ul>
           </div>
         </div>

@@ -193,7 +193,7 @@ function ShippingInfo() {
         </li>
         <li className="flex items-start gap-2">
           <span className="text-taupe">✓</span>
-          Pagos: Nequi, Bancolombia, Nu y llaves
+          Pagos: Nequi, Bancolombia, Nu y Bre-B
         </li>
         <li className="flex items-start gap-2">
           <span className="text-taupe">✓</span>

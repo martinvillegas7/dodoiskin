@@ -94,7 +94,7 @@ export default function Hero() {
               <span className="block font-serif text-xl font-medium text-foreground">
                 100% originales
               </span>
-              Directo del fabricante
+              Enviados por DO DO I
             </div>
           </div>
         </div>
