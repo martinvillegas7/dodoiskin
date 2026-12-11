@@ -1,5 +1,4 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
 import { products } from "@/lib/products";
 
@@ -7,58 +6,71 @@ export default function ProductsSection() {
   return (
     <section
       id="productos"
-      className="py-24 px-4 md:px-6 lg:px-8 bg-background"
+      className="py-16 md:py-24 px-4 md:px-6 lg:px-8 bg-background"
     >
       <div className="max-w-7xl mx-auto">
-        <h2 className="text-4xl md:text-5xl font-bold text-center text-foreground mb-4">
-          Nuestros favoritos de SKIN1004
-        </h2>
-        <p className="text-center text-muted-foreground mb-16 max-w-2xl mx-auto">
-          Productos cuidadosamente seleccionados para cada tipo de piel
-        </p>
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-serif font-medium text-foreground mb-4">
+            Nuestros productos SKIN1004
+          </h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            Productos cuidadosamente seleccionados, 100% originales y con toda la potencia de la centella asiática de Madagascar
+          </p>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {products.map((product) => (
-            <div key={product.id} className="group space-y-4">
+            <Link
+              key={product.id}
+              href={`/productos/${product.id}`}
+              className="group bg-card rounded-xl overflow-hidden border border-border hover:border-primary/30 hover:shadow-lg transition-all duration-300"
+            >
               {/* Product Image */}
-              <Link href={`/productos/${product.id}`}>
-                <div className="relative h-80 rounded-lg overflow-hidden bg-muted cursor-pointer">
-                  <img
-                    src={product.image || "/placeholder.svg"}
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                  />
-                </div>
-              </Link>
+              <div className="relative aspect-square bg-muted overflow-hidden">
+                <Image
+                  src={product.image}
+                  alt={product.name}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                />
+                {product.isNew && (
+                  <span className="absolute top-3 left-3 px-3 py-1 bg-primary text-primary-foreground text-xs font-medium rounded-full">
+                    Nuevo
+                  </span>
+                )}
+                {product.isBestSeller && (
+                  <span className="absolute top-3 left-3 px-3 py-1 bg-secondary text-secondary-foreground text-xs font-medium rounded-full">
+                    Más vendido
+                  </span>
+                )}
+              </div>
 
               {/* Product Info */}
-              <div className="space-y-2 mt-4">
-                <p className="text-xs text-[#1f2937] font-semibold uppercase tracking-wider">
+              <div className="p-5 space-y-3">
+                <p className="text-xs text-primary font-semibold uppercase tracking-wider">
                   {product.category}
                 </p>
-                <Link href={`/productos/${product.id}`}>
-                  <h3 className="text-lg font-bold text-foreground hover:text-primary transition cursor-pointer">
-                    {product.name}
-                  </h3>
-                </Link>
-                <p className="text-sm text-muted-foreground">
-                  {product.description}
-                </p>
-              </div>
+                <h3 className="font-medium text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                  {product.name}
+                </h3>
+                {product.shortDescription && (
+                  <p className="text-sm text-muted-foreground line-clamp-1">
+                    {product.shortDescription}
+                  </p>
+                )}
 
-              {/* Price and CTA */}
-              <div className="flex items-end justify-between pt-4">
-                <span className="text-xl font-bold text-foreground">
-                  {product.price}
-                </span>
-                <Link
-                  href={`/productos/${product.id}`}
-                  className="px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm font-semibold hover:bg-[#DADDE3] transition"
-                >
-                  Ver detalles
-                </Link>
+                {/* Price and CTA */}
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-xl font-semibold text-foreground">
+                    {product.price}
+                  </span>
+                  <span className="text-sm font-medium text-primary group-hover:translate-x-1 transition-transform">
+                    Ver detalles →
+                  </span>
+                </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

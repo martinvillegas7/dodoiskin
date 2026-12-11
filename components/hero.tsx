@@ -1,54 +1,67 @@
-"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { MessageCircle, ArrowRight } from "lucide-react";
+import { SITE_CONFIG } from "@/lib/products";
 
 export default function Hero() {
   return (
-    <section className="relative min-h-[85vh] flex items-center justify-center px-4 md:px-6 lg:px-8 py-16 md:py-20 bg-gradient-to-br from-background via-background to-accent/5">
-      {/* Background decorative elements */}
-      <div className="absolute top-20 right-10 w-72 h-72 bg-accent/10 rounded-full blur-3xl -z-10" />
-      <div className="absolute bottom-20 left-10 w-96 h-96 bg-secondary/5 rounded-full blur-3xl -z-10" />
+    <section className="relative overflow-hidden bg-background">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          {/* Left Content */}
+          <div className="space-y-6 text-center lg:text-left order-2 lg:order-1">
+            <div className="inline-block px-4 py-1.5 bg-secondary/50 rounded-full text-sm font-medium text-foreground">
+              Distribuidores oficiales SKIN1004
+            </div>
 
-      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center">
-        {/* Left Content */}
-        <div className="space-y-5 text-center lg:text-left">
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-foreground leading-tight">
-            DO DO I
-          </h1>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-medium text-foreground leading-tight">
+              Skincare coreano original, con asesoría según tu piel
+            </h1>
 
-          <h2 className="text-2xl md:text-3xl text-muted-foreground">
-            Belleza consciente, piel real.
-          </h2>
+            <p className="text-lg text-muted-foreground max-w-lg mx-auto lg:mx-0 leading-relaxed">
+              Productos SKIN1004 auténticos, envíos a todo Colombia y asesoría personalizada para descubrir tu rutina ideal.
+            </p>
 
-          <p className="text-lg text-muted-foreground max-w-lg mx-auto lg:mx-0 leading-relaxed">
-            Traemos a Colombia lo mejor del skin care coreano con SKIN1004, una
-            marca reconocida por su pureza, innovación y respeto por la piel.
-          </p>
-
-          {/* CTAs */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4">
-            <a
-              href="https://wa.me/+573001273555"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-8 py-4 bg-primary text-primary-foreground rounded-full font-semibold text-lg hover:bg-[#DADDE3] transition text-center"
-            >
-              Escríbenos por WhatsApp
-            </a>
-            <a
-              href="#productos"
-              className="px-8 py-4 bg-secondary text-secondary-foreground rounded-full font-semibold text-lg hover:bg-[#D8E6DE] transition text-center"
-            >
-              Ver productos
-            </a>
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
+              <Link
+                href="/#productos"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-primary-foreground rounded-full font-medium text-base hover:bg-primary/90 transition-colors"
+              >
+                Ver productos
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+              <a
+                href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent("Hola, quiero asesoría para mi rutina de skincare")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-transparent border-2 border-foreground text-foreground rounded-full font-medium text-base hover:bg-foreground hover:text-background transition-colors"
+              >
+                <MessageCircle size={18} aria-hidden="true" />
+                Asesoría gratis
+              </a>
+            </div>
           </div>
-        </div>
 
-        {/* Right - Product Image Placeholder */}
-        <div className="relative h-96 md:h-full min-h-96 rounded-2xl overflow-hidden bg-muted">
-          <img
-            src="/Centella.webp"
-            alt="Centella asiática muestra"
-            className="w-full h-full object-cover"
-          />
+          {/* Right - Product Image */}
+          <div className="relative order-1 lg:order-2">
+            <div className="relative aspect-square max-w-md mx-auto lg:max-w-none">
+              {/* Background decorative element */}
+              <div className="absolute inset-4 bg-secondary/30 rounded-3xl -rotate-3" />
+              
+              {/* Main image container */}
+              <div className="relative aspect-square rounded-2xl overflow-hidden bg-muted">
+                <Image
+                  src="/skin1004-original.webp"
+                  alt="Productos SKIN1004 originales"
+                  fill
+                  className="object-cover"
+                  priority
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

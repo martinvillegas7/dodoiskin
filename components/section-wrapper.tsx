@@ -13,10 +13,24 @@ export default function SectionWrapper({
   className = "",
   delay = 0,
 }: SectionWrapperProps) {
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [shouldAnimate, setShouldAnimate] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion) {
+      setIsVisible(true);
+      setShouldAnimate(false);
+      return;
+    }
+
+    setIsVisible(false);
+    setShouldAnimate(true);
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -40,13 +54,15 @@ export default function SectionWrapper({
     };
   }, []);
 
+  if (!shouldAnimate) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <div
       ref={ref}
       className={`transition-all duration-700 ease-out ${
-        isVisible
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-8"
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
       } ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
@@ -54,5 +70,3 @@ export default function SectionWrapper({
     </div>
   );
 }
-
-
