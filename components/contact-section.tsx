@@ -43,28 +43,27 @@ export default function ContactSection() {
     setStatus("loading");
 
     try {
-      const response = await fetch(
-        "https://formsubmit.co/ajax/dodoiskincare1009@gmail.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            nombre: formData.nombre,
-            correo: formData.correo,
-            celular: formData.celular || "No proporcionado",
-            mensaje: formData.mensaje,
-            _honey: "",
-            _subject: "Nuevo mensaje desde dodoiskin.com",
-            _template: "table",
-            _captcha: "false",
-          }),
-        }
-      );
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: "59ab7f93-68bc-4b3e-9735-4d2ec57225de",
+          subject: "Nuevo mensaje desde dodoiskin.com",
+          from_name: "DO DO I Web",
+          name: formData.nombre,
+          email: formData.correo,
+          celular: formData.celular || "No proporcionado",
+          message: formData.mensaje,
+          botcheck: "",
+        }),
+      });
 
-      if (response.ok) {
+      const data = await response.json();
+
+      if (response.ok && data.success) {
         setStatus("success");
         setFormData({ nombre: "", correo: "", celular: "", mensaje: "" });
       } else {
@@ -118,7 +117,7 @@ export default function ContactSection() {
                 {/* Honeypot field - hidden from users */}
                 <input
                   type="text"
-                  name="_honey"
+                  name="botcheck"
                   style={{ display: "none" }}
                   tabIndex={-1}
                   autoComplete="off"
