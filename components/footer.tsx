@@ -57,6 +57,14 @@ export default function Footer() {
                   Preguntas
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/#contacto"
+                  className="hover:text-sand-light transition-colors"
+                >
+                  Contacto
+                </Link>
+              </li>
             </ul>
           </div>
 
