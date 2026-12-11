@@ -7,7 +7,7 @@ const FAQS = [
   {
     question: "¿Los productos son 100% originales?",
     answer:
-      "Sí, todos nuestros productos SKIN1004 son 100% originales y llegan directamente del fabricante con garantía de autenticidad.",
+      "Sí, todos nuestros productos SKIN1004 son 100% originales y te los enviamos nosotros mismos.",
   },
   {
     question: "¿Hacen envíos a todo el país?",
