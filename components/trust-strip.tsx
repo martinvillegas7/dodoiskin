@@ -1,13 +1,9 @@
-export default function TrustStrip() {
-  const items = [
-    { title: "100% originales", desc: "Productos SKIN1004 originales" },
-    { title: "Envíos a toda Colombia", desc: "2–5 días hábiles" },
-    { title: "Asesoría personalizada", desc: "Según tu tipo de piel" },
-    {
-      title: "Pagos seguros",
-      desc: "Nequi, Bancolombia, Nu y Bre-B",
-    },
-  ];
+import { getSiteContent } from "@/lib/store-data";
+
+export default async function TrustStrip() {
+  const { trust_strip } = await getSiteContent();
+  const items = trust_strip.items.filter((i) => i.title || i.desc);
+  if (items.length === 0) return null;
 
   return (
     <div className="bg-sand text-muted-foreground border-y border-stone">

@@ -1,12 +1,15 @@
 import { MetadataRoute } from "next";
-import { products } from "@/lib/products";
+import { getProducts } from "@/lib/store-data";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.dodoiskin.com";
+  const products = await getProducts();
 
   const productPages = products.map((product) => ({
     url: `${baseUrl}/productos/${product.id}`,
-    lastModified: new Date(),
+    lastModified: product.updatedAt ? new Date(product.updatedAt) : new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));

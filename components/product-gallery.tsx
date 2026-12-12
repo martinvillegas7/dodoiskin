@@ -3,7 +3,8 @@
 import { useState, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Product } from "@/lib/products";
+import type { Product } from "@/lib/types";
+import { canOptimizeImage } from "@/lib/format";
 
 interface ProductGalleryProps {
   product: Product;
@@ -67,6 +68,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
               className="object-cover"
               priority
               sizes="(max-width: 980px) 100vw, 50vw"
+              unoptimized={!canOptimizeImage(productImages[selectedIndex])}
             />
           </div>
         </div>
@@ -113,6 +115,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
                 fill
                 className="object-cover"
                 sizes="(max-width: 980px) 25vw, 12vw"
+                unoptimized={!canOptimizeImage(img)}
               />
             </button>
           ))}

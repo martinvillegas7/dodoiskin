@@ -1,36 +1,8 @@
-interface Testimonial {
-  name: string;
-  skinType: string;
-  comment: string;
-  rating: number;
-}
+import { getSiteContent } from "@/lib/store-data";
 
-const testimonials: Testimonial[] = [
-  {
-    name: "Manuela Sánchez",
-    skinType: "Piel sensible",
-    comment:
-      "Finalmente encontré productos que respetan mi piel. Los cambios son notables en dos semanas.",
-    rating: 5,
-  },
-  {
-    name: "Ana Isabel Aristizábal",
-    skinType: "Piel mixta",
-    comment:
-      "La asesoría personalizada fue clave. Me recomendaron una rutina perfecta para mí.",
-    rating: 5,
-  },
-  {
-    name: "Martín Villegas",
-    skinType: "Piel grasa",
-    comment:
-      "Creía que skincare no era para mí hasta que probé DO DO I. Ahora es mi ritual diario.",
-    rating: 5,
-  },
-];
-
-export default function TestimonialsSection() {
-  const validTestimonials = testimonials.filter(
+export default async function TestimonialsSection() {
+  const { testimonials } = await getSiteContent();
+  const validTestimonials = testimonials.items.filter(
     (t) => t.comment && t.comment.trim().length > 0
   );
 
@@ -52,7 +24,7 @@ export default function TestimonialsSection() {
         </div>
 
         {/* Testimonials Grid */}
-        <div className="grid grid-cols-3 gap-6 max-lg:grid-cols-1">
+        <div className={`grid gap-6 max-lg:grid-cols-1 ${validTestimonials.length === 1 ? "grid-cols-1 max-w-md mx-auto" : validTestimonials.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
           {validTestimonials.map((testimonial, idx) => (
             <div
               key={idx}

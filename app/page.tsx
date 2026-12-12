@@ -12,6 +12,8 @@ import ContactSection from "@/components/contact-section";
 import Footer from "@/components/footer";
 import WhatsAppFloat from "@/components/whatsapp-float";
 
+export const revalidate = 60;
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-background">

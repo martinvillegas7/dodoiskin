@@ -1,4 +1,5 @@
 import { getWhatsAppLink } from "@/lib/products";
+import { getSiteContent } from "@/lib/store-data";
 
 function WhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
   return (
@@ -13,40 +14,16 @@ function WhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
-const STEPS = [
-  {
-    num: "01",
-    title: "Escríbenos por WhatsApp",
-    desc: "Inicia una conversación con nuestro equipo.",
-  },
-  {
-    num: "02",
-    title: "Te ayudamos a elegir",
-    desc: "Recomendaciones según tu tipo de piel.",
-  },
-  {
-    num: "03",
-    title: "Confirmas tu pedido",
-    desc: "Datos de envío y forma de pago.",
-  },
-  {
-    num: "04",
-    title: "Recibes tu rutina",
-    desc: "En cualquier ciudad de Colombia, en 2–5 días hábiles.",
-  },
-];
 
-const PAYMENT_METHODS = [
-  "Nequi",
-  "Bancolombia",
-  "Nu",
-  "Bre-B",
-  "Envíos 2–5 días hábiles",
-];
-
-export default function HowToBuySection() {
+export default async function HowToBuySection() {
+  const { how_to_buy, general } = await getSiteContent();
+  const STEPS = how_to_buy.steps
+    .filter((s) => s.title || s.desc)
+    .map((s, i) => ({ ...s, num: String(i + 1).padStart(2, "0") }));
+  const PAYMENT_METHODS = how_to_buy.paymentMethods.filter(Boolean);
   const whatsAppUrl = getWhatsAppLink(
-    "Hola DO DO I, quiero asesoría para mi rutina de skincare"
+    "Hola DO DO I, quiero asesoría para mi rutina de skincare",
+    general.whatsappNumber
   );
 
   return (
@@ -55,13 +32,12 @@ export default function HowToBuySection() {
         <div className="grid grid-cols-[0.8fr_1.2fr] gap-20 items-start max-lg:grid-cols-1 max-lg:gap-10">
           {/* Left Column */}
           <div>
-            <span className="eyebrow !text-[#BFBFBF]">Cómo comprar</span>
+            <span className="eyebrow !text-[#BFBFBF]">{how_to_buy.eyebrow}</span>
             <h2 className="font-serif text-[clamp(34px,4vw,52px)] mt-3.5 mb-4.5 text-white">
-              Comprar es tan fácil como escribir.
+              {how_to_buy.title}
             </h2>
             <p className="text-[#CFDAD4]">
-              Sin carrito ni formularios. Hablas con nuestro equipo, eliges y
-              listo.
+              {how_to_buy.subtitle}
             </p>
 
             {/* Payment Methods */}

@@ -2,14 +2,15 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import type { Product } from "@/lib/types";
 import {
-  products,
-  getProductById,
-  getRelatedProducts,
-  getProductWhatsAppLink,
-  getWhatsAppLink,
-  Product,
-} from "@/lib/products";
+  getProducts,
+  getProductByIdOrSlug,
+  getSiteContent,
+  formatCOP,
+  isSoldOut,
+} from "@/lib/store-data";
+import { canOptimizeImage } from "@/lib/format";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import WhatsAppFloat from "@/components/whatsapp-float";
@@ -19,7 +20,11 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
+export const revalidate = 60;
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
+  const products = await getProducts();
   return products.map((product) => ({
     id: product.id,
   }));
@@ -27,7 +32,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const product = getProductById(id);
+  const product = await getProductByIdOrSlug(id);
 
   if (!product) {
     return {
@@ -36,11 +41,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${product.shortName} ${product.priceFormatted}`,
+    title: `${product.shortName} ${formatCOP(product.price)}`,
     description: `${product.name} - ${product.category}. ${product.tag || ""} Productos 100% originales SKIN1004 en Colombia. Compra por WhatsApp.`,
     openGraph: {
       title: `${product.shortName} | DO DO I`,
-      description: `${product.name} - ${product.priceFormatted}. Productos 100% originales SKIN1004 en Colombia.`,
+      description: `${product.name} - ${formatCOP(product.price)}. Productos 100% originales SKIN1004 en Colombia.`,
       images: [
         {
           url: product.image,
@@ -53,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: `${product.shortName} | DO DO I`,
-      description: `${product.name} - ${product.priceFormatted}`,
+      description: `${product.name} - ${formatCOP(product.price)}`,
       images: [product.image],
     },
     alternates: {
@@ -74,7 +79,20 @@ function ProductInfo({ product }: { product: Product }) {
       </h1>
 
       {/* Price */}
-      <div className="font-serif text-[32px]">{product.priceFormatted}</div>
+      <div className="flex items-baseline gap-3 flex-wrap">
+        <span className="font-serif text-[32px]">{formatCOP(product.price)}</span>
+        {product.compareAtPrice !== null &&
+          product.compareAtPrice > product.price && (
+            <span className="text-lg text-taupe line-through">
+              {formatCOP(product.compareAtPrice)}
+            </span>
+          )}
+        {isSoldOut(product) && (
+          <span className="bg-charcoal text-white text-[12px] font-bold py-1.5 px-3 rounded-full">
+            Agotado
+          </span>
+        )}
+      </div>
 
       {/* Tag */}
       {product.tag && (
@@ -85,7 +103,7 @@ function ProductInfo({ product }: { product: Product }) {
       {product.description && (
         <div className="pt-2">
           <h2 className="font-semibold text-foreground mb-2">Descripción</h2>
-          <p className="text-muted-foreground leading-relaxed">
+          <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
             {product.description}
           </p>
         </div>
@@ -121,7 +139,7 @@ function ProductInfo({ product }: { product: Product }) {
       {product.howToUse && (
         <div className="pt-2">
           <h2 className="font-semibold text-foreground mb-2">Modo de uso</h2>
-          <p className="text-muted-foreground leading-relaxed">
+          <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
             {product.howToUse}
           </p>
         </div>
@@ -131,7 +149,11 @@ function ProductInfo({ product }: { product: Product }) {
       {product.volumeMl && (
         <div className="pt-2">
           <h2 className="font-semibold text-foreground mb-2">Contenido</h2>
-          <p className="text-muted-foreground">{product.volumeMl} ml</p>
+          <p className="text-muted-foreground">
+            {/^\d+([.,]\d+)?$/.test(product.volumeMl.trim())
+              ? product.volumeMl.trim() + " ml"
+              : product.volumeMl}
+          </p>
         </div>
       )}
 
@@ -139,9 +161,7 @@ function ProductInfo({ product }: { product: Product }) {
       {product.skinType && product.skinType.length > 0 && (
         <div className="pt-2">
           <h2 className="font-semibold text-foreground mb-2">Tipo de piel</h2>
-          <p className="text-muted-foreground capitalize">
-            {product.skinType.join(", ")}
-          </p>
+          <p className="text-muted-foreground">{product.skinType}</p>
         </div>
       )}
     </div>
@@ -182,18 +202,18 @@ function QuantitySelector({
   );
 }
 
-function ShippingInfo() {
+function ShippingInfo({ shippingText, paymentsText }: { shippingText: string; paymentsText: string }) {
   return (
     <div className="bg-sand rounded-2xl p-5 space-y-3 text-sm">
       <h3 className="font-semibold text-foreground">Envío y pagos</h3>
       <ul className="space-y-2 text-muted-foreground">
         <li className="flex items-start gap-2">
           <span className="text-taupe">✓</span>
-          Envíos a toda Colombia en 2–5 días hábiles
+          Envíos: {shippingText}
         </li>
         <li className="flex items-start gap-2">
           <span className="text-taupe">✓</span>
-          Pagos: Nequi, Bancolombia, Nu y Bre-B
+          Pagos: {paymentsText}
         </li>
         <li className="flex items-start gap-2">
           <span className="text-taupe">✓</span>
@@ -228,6 +248,7 @@ function RelatedProducts({ products }: { products: Product[] }) {
                 fill
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                 sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw"
+                unoptimized={!canOptimizeImage(product.image)}
               />
             </div>
             <span className="text-xs tracking-[0.14em] uppercase text-taupe font-bold">
@@ -236,7 +257,7 @@ function RelatedProducts({ products }: { products: Product[] }) {
             <h3 className="font-serif text-lg mt-1 group-hover:text-taupe transition-colors">
               {product.shortName}
             </h3>
-            <p className="font-serif text-xl mt-2">{product.priceFormatted}</p>
+            <p className="font-serif text-xl mt-2">{formatCOP(product.price)}</p>
           </Link>
         ))}
       </div>
@@ -246,13 +267,26 @@ function RelatedProducts({ products }: { products: Product[] }) {
 
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
-  const product = getProductById(id);
+  const [product, allProducts, content] = await Promise.all([
+    getProductByIdOrSlug(id),
+    getProducts(),
+    getSiteContent(),
+  ]);
 
   if (!product) {
     notFound();
   }
 
-  const relatedProducts = getRelatedProducts(product, 3);
+  const relatedProducts = allProducts
+    .filter((p) => p.id !== product.id)
+    .slice(0, 3);
+  const payments = content.how_to_buy.paymentMethods.filter(
+    (m) => m && !/env[ií]o/i.test(m)
+  );
+  const paymentsText =
+    payments.length > 1
+      ? `${payments.slice(0, -1).join(", ")} y ${payments[payments.length - 1]}`
+      : payments[0] ?? "";
 
   return (
     <div className="min-h-screen bg-background">
@@ -298,10 +332,16 @@ export default async function ProductPage({ params }: Props) {
               <ProductInfo product={product} />
 
               {/* Quantity + CTA */}
-              <ProductActions product={product} />
+              <ProductActions
+                product={product}
+                whatsappNumber={content.general.whatsappNumber}
+              />
 
               {/* Shipping Info */}
-              <ShippingInfo />
+              <ShippingInfo
+                shippingText={content.general.shippingText}
+                paymentsText={paymentsText}
+              />
             </div>
           </div>
 
@@ -315,8 +355,16 @@ export default async function ProductPage({ params }: Props) {
   );
 }
 
-function ProductActions({ product }: { product: Product }) {
-  return <ProductActionsClient product={product} />;
+function ProductActions({
+  product,
+  whatsappNumber,
+}: {
+  product: Product;
+  whatsappNumber: string;
+}) {
+  return (
+    <ProductActionsClient product={product} whatsappNumber={whatsappNumber} />
+  );
 }
 
 import ProductActionsClient from "@/components/product-actions-client";
