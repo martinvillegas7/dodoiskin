@@ -3,6 +3,9 @@ import { requireAdminPage } from "@/lib/auth";
 import { formatCOP, getAllProductsAdmin, getRecentStockMovements } from "@/lib/store-data";
 import PageHeader from "@/components/admin/page-header";
 import { StockBadge } from "@/components/admin/ui";
+import KpiCards from "@/components/admin/kpi-cards";
+import { getPurchasesSummary, getSalesSummary } from "@/lib/commerce-data";
+import { ShoppingBag, PackagePlus, Plus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Resumen" };
@@ -15,7 +18,12 @@ const dateFmt = new Intl.DateTimeFormat("es-CO", {
 
 export default async function AdminDashboard() {
   const session = await requireAdminPage();
-  const [items, movements] = await Promise.all([getAllProductsAdmin(), getRecentStockMovements(12)]);
+  const [items, movements, salesSummary, purchasesSummary] = await Promise.all([
+    getAllProductsAdmin(),
+    getRecentStockMovements(12),
+    getSalesSummary(),
+    getPurchasesSummary(),
+  ]);
 
   const active = items.filter((p) => p.isAvailable && p.isVisible);
   const units = items.reduce((s, p) => s + Math.max(p.stock, 0), 0);
@@ -31,20 +39,36 @@ export default async function AdminDashboard() {
     { label: "Alertas de stock", value: String(alerts.length), sub: `${out.length} agotados · ${low.length} bajos`, warn: alerts.length > 0, border: alerts.length > 0 ? "border-amber-400" : "border-[#C9BBA8]", accent: alerts.length > 0 ? "bg-amber-400" : "bg-[#C9BBA8]" },
   ];
 
+  const salesCards = [
+    { label: "Ventas del mes", value: formatCOP(salesSummary.monthTotal), sub: salesSummary.monthUnits.toLocaleString("es-CO") + " unidades vendidas", border: "border-[#5E7A8C]", accent: "bg-[#5E7A8C]" },
+    { label: "Transacciones del mes", value: salesSummary.monthCount.toLocaleString("es-CO"), sub: "ventas activas", border: "border-[#7C9A82]", accent: "bg-[#7C9A82]" },
+    { label: "Ticket promedio", value: formatCOP(salesSummary.averageTicket), sub: "histórico, sin anuladas", border: "border-[#B39B7D]", accent: "bg-[#B39B7D]" },
+    { label: "Invertido este mes", value: formatCOP(purchasesSummary.monthTotal), sub: purchasesSummary.monthCount + " compras / restock", border: "border-[#C9BBA8]", accent: "bg-[#C9BBA8]" },
+  ];
+
   return (
     <>
       <PageHeader eyebrow="Resumen" title={`Hola, ${session.name.split(" ")[0]}`} subtitle="Así va tu tienda hoy." />
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-8">
-        {cards.map((c) => (
-          <div key={c.label} className={`relative overflow-hidden bg-white border-2 rounded-2xl p-4 pt-5 sm:p-5 sm:pt-6 shadow-[0_1px_2px_rgba(28,27,25,0.04)] ${c.border}`}>
-            <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${c.accent}`} />
-            <p className="text-[11px] sm:text-xs tracking-[0.12em] uppercase text-taupe font-bold">{c.label}</p>
-            <p className={`font-serif text-[26px] sm:text-[34px] mt-1.5 leading-none ${c.warn ? "text-amber-800" : ""}`}>{c.value}</p>
-            <p className="text-xs text-taupe mt-2">{c.sub}</p>
-          </div>
-        ))}
+      <div className="flex flex-wrap gap-2.5 mb-6">
+        <Link href="/admin/ventas?nueva=1" className="inline-flex items-center gap-2 rounded-full px-4.5 py-2.5 text-[13.5px] font-bold bg-charcoal text-white hover:bg-black transition-colors">
+          <ShoppingBag size={16} /> Nueva venta
+        </Link>
+        <Link href="/admin/compras?nueva=1" className="inline-flex items-center gap-2 rounded-full px-4.5 py-2.5 text-[13.5px] font-bold border border-stone bg-white hover:bg-sand transition-colors">
+          <PackagePlus size={16} /> Registrar compra / restock
+        </Link>
+        <Link href="/admin/productos/nuevo" className="inline-flex items-center gap-2 rounded-full px-4.5 py-2.5 text-[13.5px] font-bold border border-stone bg-white hover:bg-sand transition-colors">
+          <Plus size={16} /> Nuevo producto
+        </Link>
       </div>
+
+      <KpiCards cards={cards} className="mb-4" />
+
+      <div className="flex items-center justify-between mb-3 mt-7">
+        <h2 className="font-serif text-xl">Ventas y compras del mes</h2>
+        <Link href="/admin/ventas" className="text-[13px] font-bold text-taupe hover:text-foreground">Ver ventas →</Link>
+      </div>
+      <KpiCards compact cards={salesCards} className="mb-8" />
 
       <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-6">
         <section className="bg-white border border-stone rounded-2xl p-5 sm:p-6">
