@@ -43,6 +43,7 @@ function seed(p: Partial<Seed> & Pick<Seed, "id" | "slug" | "name" | "shortName"
     routineStep: null,
     isAvailable: true,
     isFeatured: true,
+    isVisible: true,
     sortOrder: 0,
     ...p,
   };

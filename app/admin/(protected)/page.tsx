@@ -17,7 +17,7 @@ export default async function AdminDashboard() {
   const session = await requireAdminPage();
   const [items, movements] = await Promise.all([getAllProductsAdmin(), getRecentStockMovements(12)]);
 
-  const active = items.filter((p) => p.isAvailable && p.isFeatured);
+  const active = items.filter((p) => p.isAvailable && p.isVisible);
   const units = items.reduce((s, p) => s + Math.max(p.stock, 0), 0);
   const value = items.reduce((s, p) => s + Math.max(p.stock, 0) * p.price, 0);
   const out = items.filter((p) => p.stock <= 0);
@@ -25,10 +25,10 @@ export default async function AdminDashboard() {
   const alerts = [...out, ...low];
 
   const cards = [
-    { label: "Productos activos", value: String(active.length), sub: `de ${items.length} en total` },
-    { label: "Unidades en inventario", value: units.toLocaleString("es-CO"), sub: "sumando todos los productos" },
-    { label: "Valor del inventario", value: formatCOP(value), sub: "a precio de venta" },
-    { label: "Alertas de stock", value: String(alerts.length), sub: `${out.length} agotados · ${low.length} bajos`, warn: alerts.length > 0 },
+    { label: "Productos activos", value: String(active.length), sub: `de ${items.length} en total`, border: "border-charcoal/80", accent: "bg-charcoal" },
+    { label: "Unidades en inventario", value: units.toLocaleString("es-CO"), sub: "sumando todos los productos", border: "border-[#7C9A82]", accent: "bg-[#7C9A82]" },
+    { label: "Valor del inventario", value: formatCOP(value), sub: "a precio de venta", border: "border-[#B39B7D]", accent: "bg-[#B39B7D]" },
+    { label: "Alertas de stock", value: String(alerts.length), sub: `${out.length} agotados · ${low.length} bajos`, warn: alerts.length > 0, border: alerts.length > 0 ? "border-amber-400" : "border-[#C9BBA8]", accent: alerts.length > 0 ? "bg-amber-400" : "bg-[#C9BBA8]" },
   ];
 
   return (
@@ -37,7 +37,8 @@ export default async function AdminDashboard() {
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-8">
         {cards.map((c) => (
-          <div key={c.label} className={`bg-white border rounded-2xl p-4 sm:p-5 ${c.warn ? "border-amber-200" : "border-stone"}`}>
+          <div key={c.label} className={`relative overflow-hidden bg-white border-2 rounded-2xl p-4 pt-5 sm:p-5 sm:pt-6 shadow-[0_1px_2px_rgba(28,27,25,0.04)] ${c.border}`}>
+            <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${c.accent}`} />
             <p className="text-[11px] sm:text-xs tracking-[0.12em] uppercase text-taupe font-bold">{c.label}</p>
             <p className={`font-serif text-[26px] sm:text-[34px] mt-1.5 leading-none ${c.warn ? "text-amber-800" : ""}`}>{c.value}</p>
             <p className="text-xs text-taupe mt-2">{c.sub}</p>

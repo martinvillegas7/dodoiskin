@@ -35,6 +35,7 @@ const DDL = [
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
   )`,
+  `ALTER TABLE products ADD COLUMN IF NOT EXISTS is_visible boolean NOT NULL DEFAULT true`,
   `CREATE TABLE IF NOT EXISTS stock_movements (
     id serial PRIMARY KEY,
     product_id text NOT NULL REFERENCES products(id) ON DELETE CASCADE,

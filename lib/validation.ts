@@ -47,6 +47,7 @@ export const productInputSchema = z.object({
   images: z.array(imageUrl).max(12).default([]),
   isAvailable: z.boolean().default(true),
   isFeatured: z.boolean().default(true),
+  isVisible: z.boolean().default(true),
   sortOrder: z.coerce.number().int().min(-10000).max(10000).default(0),
 });
 

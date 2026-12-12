@@ -19,6 +19,7 @@ function normalize(row: typeof products.$inferSelect): StoreProduct {
   const images = Array.isArray(row.images) ? row.images.filter(Boolean) : [];
   return {
     ...row,
+    isVisible: row.isVisible ?? true,
     benefits: Array.isArray(row.benefits) ? row.benefits : [],
     keyIngredients: Array.isArray(row.keyIngredients) ? row.keyIngredients : [],
     images: images.length > 0 ? images : row.image ? [row.image] : [],
@@ -47,10 +48,10 @@ export async function getAllProductsAdmin(): Promise<StoreProduct[]> {
 export const getProducts = cache(async (): Promise<StoreProduct[]> => {
   try {
     const all = await getAllProductsAdmin();
-    return all.filter((p) => p.isFeatured);
+    return all.filter((p) => p.isVisible);
   } catch (err) {
     console.error("[store-data] getProducts fallback:", err);
-    return fallbackProducts().filter((p) => p.isFeatured);
+    return fallbackProducts().filter((p) => p.isVisible);
   }
 });
 
@@ -67,7 +68,7 @@ export const getProductByIdOrSlug = cache(
           .limit(1);
         const p = rows[0] ? normalize(rows[0]) : null;
         if (!p) return null;
-        return includeHidden || p.isFeatured ? p : null;
+        return includeHidden || p.isVisible ? p : null;
       }
     } catch (err) {
       console.error("[store-data] getProductByIdOrSlug fallback:", err);

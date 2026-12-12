@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import type { StoreProduct } from "@/lib/types";
 import { formatCOP } from "@/lib/format";
 import { Button, Card, StockBadge, Toggle, apiFetch, inputClass } from "@/components/admin/ui";
 
-type Filter = "all" | "available" | "unavailable" | "low" | "out";
+type Filter = "all" | "available" | "unavailable" | "low" | "out" | "hidden";
 
 export default function ProductsManager({ initialProducts }: { initialProducts: StoreProduct[] }) {
   const router = useRouter();
@@ -32,6 +32,8 @@ export default function ProductsManager({ initialProducts }: { initialProducts: 
           return p.stock > 0 && p.stock <= p.lowStockThreshold;
         case "out":
           return p.stock <= 0;
+        case "hidden":
+          return !p.isVisible;
         default:
           return true;
       }
@@ -72,12 +74,28 @@ export default function ProductsManager({ initialProducts }: { initialProducts: 
     }
   };
 
+  const toggleVisible = async (p: StoreProduct, value: boolean) => {
+    setBusyId(p.id);
+    update(p.id, { isVisible: value });
+    try {
+      await apiFetch(`/api/admin/products/${p.id}`, { method: "PATCH", body: JSON.stringify({ isVisible: value }) });
+      toast.success(value ? `${p.shortName}: visible en la tienda` : `${p.shortName}: oculto en la tienda`);
+      router.refresh();
+    } catch (err) {
+      update(p.id, { isVisible: !value });
+      toast.error((err as Error).message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const FILTERS: { key: Filter; label: string }[] = [
     { key: "all", label: "Todos" },
     { key: "available", label: "Disponibles" },
     { key: "unavailable", label: "No disponibles" },
     { key: "low", label: "Stock bajo" },
     { key: "out", label: "Agotados" },
+    { key: "hidden", label: "Ocultos" },
   ];
 
   return (
@@ -117,7 +135,7 @@ export default function ProductsManager({ initialProducts }: { initialProducts: 
       ) : (
         <div className="space-y-3">
           {filtered.map((p) => (
-            <Card key={p.id} className="p-4 flex flex-col md:flex-row md:items-center gap-4">
+            <Card key={p.id} className={`p-4 flex flex-col xl:flex-row xl:items-center gap-4 ${!p.isVisible ? "bg-sand/40" : ""}`}>
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.image} alt="" className="w-16 h-16 rounded-xl object-cover bg-sand shrink-0" />
@@ -132,14 +150,14 @@ export default function ProductsManager({ initialProducts }: { initialProducts: 
                       <span className="text-[12.5px] text-taupe line-through">{formatCOP(p.compareAtPrice)}</span>
                     )}
                     <StockBadge stock={p.stock} threshold={p.lowStockThreshold} isAvailable={p.isAvailable} />
-                    {!p.isFeatured && (
+                    {!p.isVisible && (
                       <span className="text-[11.5px] font-bold text-taupe border border-stone rounded-full px-2 py-0.5">Oculto en tienda</span>
                     )}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 flex-wrap md:justify-end">
+              <div className="flex items-center gap-x-4 gap-y-3 flex-wrap xl:justify-end">
                 <div className="flex items-center border border-stone rounded-full">
                   <button
                     type="button"
@@ -150,7 +168,12 @@ export default function ProductsManager({ initialProducts }: { initialProducts: 
                   >
                     <Minus size={15} />
                   </button>
-                  <span className="w-10 text-center font-bold text-[14px]">{p.stock}</span>
+                  <StockInput
+                    stock={p.stock}
+                    disabled={busyId === p.id}
+                    label={`Stock de ${p.shortName}`}
+                    onCommit={(n) => changeStock(p, { set: n, reason: "Ajuste directo" })}
+                  />
                   <button
                     type="button"
                     disabled={busyId === p.id}
@@ -164,12 +187,21 @@ export default function ProductsManager({ initialProducts }: { initialProducts: 
                 <Button variant="outline" className="!px-3.5 !py-2" onClick={() => setAdjusting(p)} disabled={busyId === p.id}>
                   Ajustar
                 </Button>
-                <Toggle
-                  checked={p.isAvailable}
-                  disabled={busyId === p.id}
-                  onChange={(v) => toggleAvailability(p, v)}
-                  label="Disponible"
-                />
+                <div className="flex items-center gap-4 rounded-full border border-stone bg-white px-3.5 py-1.5">
+                  <Toggle
+                    checked={p.isAvailable}
+                    disabled={busyId === p.id}
+                    onChange={(v) => toggleAvailability(p, v)}
+                    label="Disponible"
+                  />
+                  <span className="w-px h-5 bg-stone" aria-hidden="true" />
+                  <Toggle
+                    checked={p.isVisible}
+                    disabled={busyId === p.id}
+                    onChange={(v) => toggleVisible(p, v)}
+                    label="Visible"
+                  />
+                </div>
                 <Link
                   href={`/admin/productos/${p.id}`}
                   className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-bold border border-stone hover:bg-sand"
@@ -268,5 +300,67 @@ function AdjustDialog({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Stock number between − and + that can be edited directly. Saves on Enter or blur. */
+function StockInput({
+  stock,
+  disabled,
+  label,
+  onCommit,
+}: {
+  stock: number;
+  disabled?: boolean;
+  label: string;
+  onCommit: (n: number) => Promise<void> | void;
+}) {
+  const [draft, setDraft] = useState(String(stock));
+  const skipBlur = useRef(false);
+
+  useEffect(() => {
+    setDraft(String(stock));
+  }, [stock]);
+
+  const commit = () => {
+    const t = draft.trim();
+    const n = Number(t);
+    if (t === "" || !/^d+$/.test(t) || !Number.isInteger(n) || n < 0 || n === stock) {
+      setDraft(String(stock));
+      return;
+    }
+    void onCommit(n);
+  };
+
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      value={draft}
+      disabled={disabled}
+      aria-label={label}
+      title="Escribe la cantidad total y presiona Enter"
+      onFocus={(e) => e.currentTarget.select()}
+      onChange={(e) => setDraft(e.target.value.replace(/[^d]/g, ""))}
+      onBlur={() => {
+        if (skipBlur.current) {
+          skipBlur.current = false;
+          return;
+        }
+        commit();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          e.currentTarget.blur();
+        } else if (e.key === "Escape") {
+          skipBlur.current = true;
+          setDraft(String(stock));
+          e.currentTarget.blur();
+        }
+      }}
+      className="w-12 h-8 mx-0.5 rounded-lg bg-transparent text-center font-bold text-[14px] tabular-nums outline-none hover:bg-sand focus:bg-sand focus:ring-2 focus:ring-taupe/30 disabled:opacity-60 [appearance:textfield]"
+    />
   );
 }

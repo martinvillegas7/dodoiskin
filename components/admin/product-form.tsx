@@ -24,6 +24,7 @@ type FormState = {
   lowStockThreshold: string;
   isAvailable: boolean;
   isFeatured: boolean;
+  isVisible: boolean;
   sortOrder: string;
   skinType: string;
   routineStep: string;
@@ -50,6 +51,7 @@ function toState(p?: StoreProduct): FormState {
     lowStockThreshold: p ? String(p.lowStockThreshold) : "5",
     isAvailable: p?.isAvailable ?? true,
     isFeatured: p?.isFeatured ?? true,
+    isVisible: p?.isVisible ?? true,
     sortOrder: p ? String(p.sortOrder) : "0",
     skinType: p?.skinType ?? "",
     routineStep: p?.routineStep ?? "",
@@ -102,6 +104,7 @@ export default function ProductForm({ product }: { product?: StoreProduct }) {
         lowStockThreshold: Number(f.lowStockThreshold || 0),
         isAvailable: f.isAvailable,
         isFeatured: f.isFeatured,
+        isVisible: f.isVisible,
         sortOrder: Number(f.sortOrder || 0),
         skinType: f.skinType || null,
         routineStep: f.routineStep || null,
@@ -255,7 +258,7 @@ export default function ProductForm({ product }: { product?: StoreProduct }) {
             <h2 className="font-serif text-xl">Visibilidad</h2>
             <div className="flex flex-col gap-3">
               <Toggle checked={f.isAvailable} onChange={(v) => set("isAvailable", v)} label="Disponible para la venta" />
-              <Toggle checked={f.isFeatured} onChange={(v) => set("isFeatured", v)} label="Mostrar en la tienda" />
+              <Toggle checked={f.isVisible} onChange={(v) => set("isVisible", v)} label="Visible en la tienda" />
             </div>
             <Field label="Orden" hint="Los números menores aparecen primero.">
               <TextInput type="number" step={1} value={f.sortOrder} onChange={(e) => set("sortOrder", e.target.value)} />

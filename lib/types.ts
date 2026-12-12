@@ -22,6 +22,7 @@ export interface StoreProduct {
   images: string[];
   isAvailable: boolean;
   isFeatured: boolean;
+  isVisible: boolean;
   sortOrder: number;
   createdAt?: string | Date | null;
   updatedAt?: string | Date | null;

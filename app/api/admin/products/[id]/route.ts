@@ -79,11 +79,12 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   const s = await setup();
   if (!s.db) return s.response;
   const { id } = await params;
-  const body = (await req.json().catch(() => null)) as { isAvailable?: unknown; isFeatured?: unknown } | null;
-  const patch: { isAvailable?: boolean; isFeatured?: boolean; updatedAt: Date } = { updatedAt: new Date() };
+  const body = (await req.json().catch(() => null)) as { isAvailable?: unknown; isFeatured?: unknown; isVisible?: unknown } | null;
+  const patch: { isAvailable?: boolean; isFeatured?: boolean; isVisible?: boolean; updatedAt: Date } = { updatedAt: new Date() };
   if (typeof body?.isAvailable === "boolean") patch.isAvailable = body.isAvailable;
   if (typeof body?.isFeatured === "boolean") patch.isFeatured = body.isFeatured;
-  if (patch.isAvailable === undefined && patch.isFeatured === undefined) return jsonError("Nada que actualizar");
+  if (typeof body?.isVisible === "boolean") patch.isVisible = body.isVisible;
+  if (patch.isAvailable === undefined && patch.isFeatured === undefined && patch.isVisible === undefined) return jsonError("Nada que actualizar");
   const updated = await s.db.update(products).set(patch).where(eq(products.id, id)).returning();
   if (updated.length === 0) return jsonError("Producto no encontrado", 404);
   revalidateStorefront();
