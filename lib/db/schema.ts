@@ -65,7 +65,71 @@ export const adminUsers = pgTable("admin_users", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/* ---------------- Ventas ---------------- */
+
+export const sales = pgTable("sales", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  customerName: text("customer_name").notNull(),
+  customerPhone: text("customer_phone"),
+  customerCity: text("customer_city"),
+  paymentMethod: text("payment_method").notNull(),
+  status: text("status").notNull().default("pagada"),
+  subtotal: integer("subtotal").notNull(),
+  shippingCost: integer("shipping_cost").notNull().default(0),
+  discount: integer("discount").notNull().default(0),
+  total: integer("total").notNull(),
+  notes: text("notes"),
+  saleDate: timestamp("sale_date", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const saleItems = pgTable("sale_items", {
+  id: serial("id").primaryKey(),
+  saleId: integer("sale_id")
+    .notNull()
+    .references(() => sales.id, { onDelete: "cascade" }),
+  productId: text("product_id").references(() => products.id, { onDelete: "set null" }),
+  productName: text("product_name").notNull(),
+  quantity: integer("quantity").notNull(),
+  unitPrice: integer("unit_price").notNull(),
+  lineTotal: integer("line_total").notNull(),
+});
+
+/* ---------------- Compras / Restock ---------------- */
+
+export const purchases = pgTable("purchases", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  supplier: text("supplier").notNull(),
+  invoiceNumber: text("invoice_number"),
+  invoiceUrl: text("invoice_url"),
+  invoiceFileName: text("invoice_file_name"),
+  status: text("status").notNull().default("recibida"),
+  totalCost: integer("total_cost").notNull().default(0),
+  totalUnits: integer("total_units").notNull().default(0),
+  notes: text("notes"),
+  purchaseDate: timestamp("purchase_date", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const purchaseItems = pgTable("purchase_items", {
+  id: serial("id").primaryKey(),
+  purchaseId: integer("purchase_id")
+    .notNull()
+    .references(() => purchases.id, { onDelete: "cascade" }),
+  productId: text("product_id").references(() => products.id, { onDelete: "set null" }),
+  productName: text("product_name").notNull(),
+  quantity: integer("quantity").notNull(),
+  unitCost: integer("unit_cost").notNull().default(0),
+  lineTotal: integer("line_total").notNull().default(0),
+});
+
 export type ProductRow = typeof products.$inferSelect;
 export type NewProductRow = typeof products.$inferInsert;
 export type StockMovementRow = typeof stockMovements.$inferSelect;
 export type AdminUserRow = typeof adminUsers.$inferSelect;
+export type SaleRow = typeof sales.$inferSelect;
+export type SaleItemRow = typeof saleItems.$inferSelect;
+export type PurchaseRow = typeof purchases.$inferSelect;
+export type PurchaseItemRow = typeof purchaseItems.$inferSelect;

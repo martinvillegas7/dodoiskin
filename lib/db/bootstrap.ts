@@ -59,6 +59,60 @@ const DDL = [
     role text NOT NULL DEFAULT 'admin',
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
+  // ---- Ventas (additive, never touches existing rows) ----
+  `CREATE TABLE IF NOT EXISTS sales (
+    id serial PRIMARY KEY,
+    code text NOT NULL UNIQUE,
+    customer_name text NOT NULL,
+    customer_phone text,
+    customer_city text,
+    payment_method text NOT NULL,
+    status text NOT NULL DEFAULT 'pagada',
+    subtotal integer NOT NULL,
+    shipping_cost integer NOT NULL DEFAULT 0,
+    discount integer NOT NULL DEFAULT 0,
+    total integer NOT NULL,
+    notes text,
+    sale_date timestamptz NOT NULL DEFAULT now(),
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS sales_sale_date_idx ON sales (sale_date DESC)`,
+  `CREATE TABLE IF NOT EXISTS sale_items (
+    id serial PRIMARY KEY,
+    sale_id integer NOT NULL REFERENCES sales(id) ON DELETE CASCADE,
+    product_id text REFERENCES products(id) ON DELETE SET NULL,
+    product_name text NOT NULL,
+    quantity integer NOT NULL,
+    unit_price integer NOT NULL,
+    line_total integer NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS sale_items_sale_idx ON sale_items (sale_id)`,
+  // ---- Compras / Restock ----
+  `CREATE TABLE IF NOT EXISTS purchases (
+    id serial PRIMARY KEY,
+    code text NOT NULL UNIQUE,
+    supplier text NOT NULL,
+    invoice_number text,
+    invoice_url text,
+    invoice_file_name text,
+    status text NOT NULL DEFAULT 'recibida',
+    total_cost integer NOT NULL DEFAULT 0,
+    total_units integer NOT NULL DEFAULT 0,
+    notes text,
+    purchase_date timestamptz NOT NULL DEFAULT now(),
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS purchases_purchase_date_idx ON purchases (purchase_date DESC)`,
+  `CREATE TABLE IF NOT EXISTS purchase_items (
+    id serial PRIMARY KEY,
+    purchase_id integer NOT NULL REFERENCES purchases(id) ON DELETE CASCADE,
+    product_id text REFERENCES products(id) ON DELETE SET NULL,
+    product_name text NOT NULL,
+    quantity integer NOT NULL,
+    unit_cost integer NOT NULL DEFAULT 0,
+    line_total integer NOT NULL DEFAULT 0
+  )`,
+  `CREATE INDEX IF NOT EXISTS purchase_items_purchase_idx ON purchase_items (purchase_id)`,
 ];
 
 let readyPromise: Promise<boolean> | null = null;
