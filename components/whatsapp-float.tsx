@@ -1,4 +1,5 @@
 import { getWhatsAppLink } from "@/lib/products";
+import { getSiteContent } from "@/lib/store-data";
 
 function WhatsAppIcon({ className = "w-7 h-7" }: { className?: string }) {
   return (
@@ -13,9 +14,11 @@ function WhatsAppIcon({ className = "w-7 h-7" }: { className?: string }) {
   );
 }
 
-export default function WhatsAppFloat() {
+export default async function WhatsAppFloat() {
+  const { general } = await getSiteContent();
   const whatsAppUrl = getWhatsAppLink(
-    "Hola DO DO I, quiero asesoría para mi rutina de skincare"
+    "Hola DO DO I, quiero asesoría para mi rutina de skincare",
+    general.whatsappNumber
   );
 
   return (

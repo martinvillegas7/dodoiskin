@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Product, getProductWhatsAppLink } from "@/lib/products";
+import { getProductWhatsAppLink } from "@/lib/products";
+import type { Product } from "@/lib/types";
 
 function WhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
   return (
@@ -18,20 +19,44 @@ function WhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
 
 export default function ProductActionsClient({
   product,
+  whatsappNumber,
 }: {
   product: Product;
+  whatsappNumber: string;
 }) {
+  const soldOut = !product.isAvailable || product.stock <= 0;
   const [quantity, setQuantity] = useState(1);
 
   const decrease = () => {
     if (quantity > 1) setQuantity(quantity - 1);
   };
 
+  const maxQty = product.stock > 0 ? product.stock : 1;
   const increase = () => {
-    setQuantity(quantity + 1);
+    if (quantity < maxQty) setQuantity(quantity + 1);
   };
 
-  const whatsAppUrl = getProductWhatsAppLink(product, quantity);
+  const whatsAppUrl = getProductWhatsAppLink(product, quantity, whatsappNumber);
+
+  if (soldOut) {
+    return (
+      <div className="space-y-4">
+        <p className="inline-flex items-center gap-2 text-sm font-semibold text-taupe">
+          <span className="w-2 h-2 rounded-full bg-taupe inline-block" />
+          Agotado por ahora
+        </p>
+        <a
+          href={whatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-outline w-full justify-center text-base"
+        >
+          <WhatsAppIcon className="w-6 h-6" />
+          Avísame cuando llegue
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -50,7 +75,8 @@ export default function ProductActionsClient({
           <span className="w-10 text-center font-semibold">{quantity}</span>
           <button
             onClick={increase}
-            className="w-10 h-10 flex items-center justify-center text-lg font-semibold hover:bg-sand transition-colors rounded-r-full"
+            disabled={quantity >= maxQty}
+            className="w-10 h-10 flex items-center justify-center text-lg font-semibold disabled:opacity-40 hover:bg-sand transition-colors rounded-r-full"
             aria-label="Aumentar cantidad"
           >
             +

@@ -1,12 +1,23 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getWhatsAppLink } from "@/lib/products";
+import { getSiteContent } from "@/lib/store-data";
 
-export default function Footer() {
+export default async function Footer() {
+  const { general, how_to_buy } = await getSiteContent();
   const currentYear = new Date().getFullYear();
   const whatsAppUrl = getWhatsAppLink(
-    "Hola DO DO I, quiero asesoría para mi rutina de skincare"
+    "Hola DO DO I, quiero asesoría para mi rutina de skincare",
+    general.whatsappNumber
   );
+  const payments = how_to_buy.paymentMethods.filter(
+    (m) => m && !/env[ií]o/i.test(m)
+  );
+  const paymentsText =
+    payments.length > 1
+      ? `${payments.slice(0, -1).join(", ")} y ${payments[payments.length - 1]}`
+      : payments[0] ?? "";
+  const instagram = general.instagramHandle.replace(/^@/, "");
 
   return (
     <footer className="bg-charcoal text-[#C4BDB5] pt-20 pb-9">
@@ -76,12 +87,12 @@ export default function Footer() {
             <ul className="space-y-2.5 text-[14.5px] list-none">
               <li>
                 <a
-                  href="https://www.instagram.com/dodo_iskin/"
+                  href={`https://www.instagram.com/${instagram}/`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-sand-light transition-colors"
                 >
-                  Instagram @dodo_iskin
+                  Instagram @{instagram}
                 </a>
               </li>
               <li>
@@ -110,11 +121,11 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-sand-light transition-colors"
                 >
-                  +57 300 127 3555
+                  {general.whatsappDisplay}
                 </a>
               </li>
-              <li>dodoiskincare1009@gmail.com</li>
-              <li>Pagos: Nequi, Bancolombia, Nu y Bre-B</li>
+              <li>{general.email}</li>
+              {paymentsText && <li>Pagos: {paymentsText}</li>}
             </ul>
           </div>
         </div>

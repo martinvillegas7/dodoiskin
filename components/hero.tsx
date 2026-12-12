@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getWhatsAppLink } from "@/lib/products";
+import { getSiteContent } from "@/lib/store-data";
 
 function WhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
   return (
@@ -15,9 +16,11 @@ function WhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
-export default function Hero() {
+export default async function Hero() {
+  const { hero, general } = await getSiteContent();
   const whatsAppUrl = getWhatsAppLink(
-    "Hola DO DO I, quiero asesoría para mi rutina de skincare"
+    "Hola DO DO I, quiero asesoría para mi rutina de skincare",
+    general.whatsappNumber
   );
 
   return (
@@ -26,25 +29,26 @@ export default function Hero() {
         <div className="grid grid-cols-[1.05fr_0.95fr] gap-16 items-center max-lg:grid-cols-1 max-lg:gap-11">
           {/* Left Content */}
           <div>
-            <span className="eyebrow">
-              Productos 100% originales SKIN1004 en Colombia
-            </span>
+            <span className="eyebrow">{hero.eyebrow}</span>
 
             <h1 className="font-serif text-[clamp(46px,5.6vw,80px)] mt-5 mb-6 max-sm:text-[44px]">
-              Belleza consciente,{" "}
-              <em className="italic text-taupe">piel real.</em>
+              {hero.title}
+              {hero.titleAccent && (
+                <>
+                  {" "}
+                  <em className="italic text-taupe">{hero.titleAccent}</em>
+                </>
+              )}
             </h1>
 
             <p className="text-lg text-muted-foreground max-w-[520px] mb-9">
-              Skincare coreano original, con una asesora que te ayuda a elegir
-              según tu tipo de piel. Pides por WhatsApp y te llega a cualquier
-              ciudad de Colombia.
+              {hero.subtitle}
             </p>
 
             {/* CTAs */}
             <div className="flex gap-3.5 flex-wrap max-sm:flex-col">
               <Link href="/#tienda" className="btn btn-cta max-sm:w-full max-sm:justify-center">
-                Ver la tienda
+                {hero.primaryCta}
               </Link>
               <a
                 href={whatsAppUrl}
@@ -53,14 +57,14 @@ export default function Hero() {
                 className="btn btn-outline max-sm:w-full max-sm:justify-center"
               >
                 <WhatsAppIcon className="w-6 h-6" />
-                Hablar con una asesora
+                {hero.secondaryCta}
               </a>
             </div>
 
             {/* Shipping Note */}
             <div className="mt-7 text-[13.5px] text-muted-foreground flex items-center gap-2.5">
               <span className="w-2 h-2 rounded-full bg-taupe inline-block" />
-              Envíos en 2–5 días hábiles a toda Colombia
+              {hero.shippingNote}
             </div>
           </div>
 
@@ -92,9 +96,9 @@ export default function Hero() {
             {/* Badge */}
             <div className="absolute right-0 bottom-[90px] max-sm:bottom-[60px] bg-white p-3.5 px-5 rounded-[18px] shadow-[0_18px_40px_-16px_rgba(31,36,48,0.3)] border border-stone text-[13px] leading-[1.35]">
               <span className="block font-serif text-xl font-medium text-foreground">
-                100% originales
+                {hero.badgeTitle}
               </span>
-              Enviados por DO DO I
+              {hero.badgeSubtitle}
             </div>
           </div>
         </div>

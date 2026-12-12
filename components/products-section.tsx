@@ -1,10 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { products, getWhatsAppLink, getProductWhatsAppLink } from "@/lib/products";
+import { getWhatsAppLink, getProductWhatsAppLink } from "@/lib/products";
+import { getProducts, getSiteContent, formatCOP, isSoldOut } from "@/lib/store-data";
+import { canOptimizeImage } from "@/lib/format";
 
-export default function ProductsSection() {
+export default async function ProductsSection() {
+  const [products, { general }] = await Promise.all([
+    getProducts(),
+    getSiteContent(),
+  ]);
   const kitsWhatsApp = getWhatsAppLink(
-    "Hola DO DO I, quiero info de los kits de inicio"
+    "Hola DO DO I, quiero info de los kits de inicio",
+    general.whatsappNumber
   );
 
   return (
@@ -29,7 +36,12 @@ export default function ProductsSection() {
 
         {/* Products Grid */}
         <div className="grid grid-cols-3 gap-x-7 gap-y-10 max-lg:grid-cols-2 max-lg:gap-x-3.5 max-lg:gap-y-7">
-          {products.map((product) => (
+          {products.map((product) => {
+            const soldOut = isSoldOut(product);
+            const hasDiscount =
+              product.compareAtPrice !== null &&
+              product.compareAtPrice > product.price;
+            return (
             <article key={product.id} className="group">
               {/* Product Image */}
               <Link
@@ -42,7 +54,13 @@ export default function ProductsSection() {
                   fill
                   className="object-cover transition-transform duration-600 group-hover:scale-[1.04]"
                   sizes="(max-width: 980px) 50vw, 33vw"
+                  unoptimized={!canOptimizeImage(product.image)}
                 />
+                {soldOut && (
+                  <span className="absolute right-3.5 top-3.5 bg-charcoal text-white text-[11.5px] font-bold py-1.5 px-3 rounded-full tracking-[0.02em] max-lg:text-[10px] max-lg:right-2 max-lg:top-2 max-lg:py-1 max-lg:px-2">
+                    Agotado
+                  </span>
+                )}
                 {product.tag && (
                   <span className="absolute left-3.5 top-3.5 bg-white/95 text-[11.5px] font-bold py-1.5 px-3 rounded-full tracking-[0.02em] max-lg:text-[10px] max-lg:left-2 max-lg:top-2 max-lg:py-1 max-lg:px-2">
                     {product.tag}
@@ -67,20 +85,28 @@ export default function ProductsSection() {
 
               {/* Price and CTA */}
               <div className="flex justify-between items-center mt-4 max-lg:flex-col max-lg:items-start max-lg:gap-2">
-                <span className="font-serif text-[26px] max-lg:text-[21px]">
-                  {product.priceFormatted}
+                <span className="flex items-baseline gap-2 flex-wrap">
+                  <span className="font-serif text-[26px] max-lg:text-[21px]">
+                    {formatCOP(product.price)}
+                  </span>
+                  {hasDiscount && (
+                    <span className="text-[14px] text-taupe line-through max-lg:text-[12.5px]">
+                      {formatCOP(product.compareAtPrice)}
+                    </span>
+                  )}
                 </span>
                 <a
-                  href={getProductWhatsAppLink(product)}
+                  href={getProductWhatsAppLink(product, 1, general.whatsappNumber)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[13.5px] font-bold text-taupe border-b-[1.5px] border-taupe pb-[1px] hover:text-foreground hover:border-foreground transition-colors"
                 >
-                  Pedir por WhatsApp
+                  {soldOut ? "Consultar disponibilidad" : "Pedir por WhatsApp"}
                 </a>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
 
         {/* Kits Banner */}
