@@ -118,6 +118,12 @@ export interface ProductOption {
   image: string;
   isAvailable: boolean;
   isVisible: boolean;
+  /** Current selling price with active discounts applied (falls back to price). */
+  effectivePrice?: number;
+  /** Label of the active campaign discount, if any (e.g. "-10%"). */
+  discountLabel?: string | null;
+  /** Name of the active campaign discount, if any. */
+  discountName?: string | null;
 }
 
 export const EMPTY_SALES_SUMMARY: SalesSummary = {

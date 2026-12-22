@@ -113,6 +113,23 @@ const DDL = [
     line_total integer NOT NULL DEFAULT 0
   )`,
   `CREATE INDEX IF NOT EXISTS purchase_items_purchase_idx ON purchase_items (purchase_id)`,
+  // ---- Descuentos (additive, never touches products or prices) ----
+  `CREATE TABLE IF NOT EXISTS discounts (
+    id serial PRIMARY KEY,
+    name text NOT NULL,
+    badge_text text,
+    type text NOT NULL,
+    value integer NOT NULL,
+    scope text NOT NULL,
+    target_categories jsonb NOT NULL DEFAULT '[]'::jsonb,
+    target_product_ids jsonb NOT NULL DEFAULT '[]'::jsonb,
+    starts_at timestamptz,
+    ends_at timestamptz,
+    is_active boolean NOT NULL DEFAULT true,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS discounts_created_at_idx ON discounts (created_at DESC)`,
 ];
 
 let readyPromise: Promise<boolean> | null = null;

@@ -1,3 +1,5 @@
+import type { ActiveDiscountInfo } from "@/lib/discounts";
+
 export interface StoreProduct {
   id: string;
   slug: string;
@@ -26,6 +28,42 @@ export interface StoreProduct {
   sortOrder: number;
   createdAt?: string | Date | null;
   updatedAt?: string | Date | null;
+  /** Computed by the storefront loaders from active discounts (not stored). */
+  effectivePrice?: number;
+  originalPrice?: number | null;
+  activeDiscount?: ActiveDiscountInfo | null;
+  savingsAmount?: number;
+  savingsPercent?: number;
+}
+
+/** Display pricing for a product, with safe fallbacks when discounts were not computed. */
+export function productPricing(p: StoreProduct): {
+  effectivePrice: number;
+  originalPrice: number | null;
+  hasDiscount: boolean;
+  badgeLabel: string | null;
+  savingsAmount: number;
+} {
+  const effectivePrice = p.effectivePrice ?? p.price;
+  const originalPrice =
+    p.originalPrice !== undefined
+      ? p.originalPrice
+      : p.compareAtPrice !== null && p.compareAtPrice > p.price
+        ? p.compareAtPrice
+        : null;
+  const hasDiscount = originalPrice !== null && originalPrice > effectivePrice;
+  const badgeLabel = !hasDiscount
+    ? null
+    : p.activeDiscount
+      ? p.activeDiscount.badgeLabel
+      : "-" + (p.savingsPercent || Math.round(((originalPrice! - effectivePrice) / originalPrice!) * 100)) + "%";
+  return {
+    effectivePrice,
+    originalPrice: hasDiscount ? originalPrice : null,
+    hasDiscount,
+    badgeLabel,
+    savingsAmount: hasDiscount ? originalPrice! - effectivePrice : 0,
+  };
 }
 
 /** Backwards-compatible alias used by storefront components. */

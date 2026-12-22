@@ -1,3 +1,4 @@
+import { formatCOP } from "@/lib/format";
 import type { StoreProduct } from "@/lib/types";
 
 export type { Product, StoreProduct } from "@/lib/types";
@@ -12,15 +13,38 @@ export function getWhatsAppLink(
   return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
 }
 
+/** Price suffix for the order message: discounted price when a promotion applies. */
+function priceNote(
+  product: { price?: number; effectivePrice?: number; originalPrice?: number | null },
+  quantity: number
+): string {
+  const unit = product.effectivePrice ?? product.price;
+  if (unit === undefined || unit === null) return "";
+  const discounted =
+    product.originalPrice !== undefined && product.originalPrice !== null && product.originalPrice > unit;
+  const total = unit * Math.max(1, quantity);
+  return (
+    " · " +
+    formatCOP(unit) +
+    " c/u" +
+    (discounted ? " (con descuento, antes " + formatCOP(product.originalPrice) + ")" : "") +
+    (quantity > 1 ? " · Total " + formatCOP(total) : "")
+  );
+}
+
 export function getProductWhatsAppLink(
-  product: Pick<StoreProduct, "shortName" | "stock" | "isAvailable">,
+  product: Pick<StoreProduct, "shortName" | "stock" | "isAvailable"> & {
+    price?: number;
+    effectivePrice?: number;
+    originalPrice?: number | null;
+  },
   quantity: number = 1,
   number: string = WHATSAPP_NUMBER
 ): string {
   const soldOut = !product.isAvailable || product.stock <= 0;
   const message = soldOut
     ? `Hola DO DO I, ¿cuándo vuelve a estar disponible el ${product.shortName}?`
-    : `Hola DO DO I, quiero pedir: ${product.shortName}${quantity > 1 ? ` (${quantity} unidades)` : ""}`;
+    : `Hola DO DO I, quiero pedir: ${product.shortName}${quantity > 1 ? ` (${quantity} unidades)` : ""}${priceNote(product, quantity)}`;
   return getWhatsAppLink(message, number);
 }
 

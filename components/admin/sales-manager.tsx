@@ -585,14 +585,16 @@ function SaleFormModal({
                     value={l.productId}
                     onChange={(e) => {
                       const prod = byId.get(e.target.value);
-                      setLine(l.key, { productId: e.target.value, unitPrice: prod ? String(prod.price) : l.unitPrice });
+                      setLine(l.key, { productId: e.target.value, unitPrice: prod ? String(prod.effectivePrice ?? prod.price) : l.unitPrice });
                     }}
                     className={inputClass}
                   >
                     <option value="">Selecciona un producto…</option>
                     {products.map((o) => (
                       <option key={o.id} value={o.id}>
-                        {o.shortName} · {formatCOP(o.price)} · {o.stock} en stock{!o.isVisible ? " (oculto)" : ""}
+                        {o.shortName} · {formatCOP(o.effectivePrice ?? o.price)}
+                        {o.discountLabel && (o.effectivePrice ?? o.price) < o.price ? " (" + o.discountLabel + ")" : ""} · {o.stock} en stock
+                        {!o.isVisible ? " (oculto)" : ""}
                       </option>
                     ))}
                   </select>
@@ -612,6 +614,13 @@ function SaleFormModal({
                   <Trash2 size={16} />
                 </button>
               </div>
+              {p?.discountLabel && (p.effectivePrice ?? p.price) < p.price && (
+                <p className="mt-2 text-xs text-emerald-800 font-semibold">
+                  Descuento activo: {p.discountName ?? p.discountLabel} ({p.discountLabel}) · precio con descuento{" "}
+                  {formatCOP(p.effectivePrice ?? p.price)} <span className="text-taupe line-through font-normal">{formatCOP(p.price)}</span>
+                  {toInt(l.unitPrice) !== (p.effectivePrice ?? p.price) ? " · precio editado manualmente" : ""}
+                </p>
+              )}
               {p && (
                 <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs">
                   <span className={over ? "text-red-700 font-semibold" : "text-taupe"}>

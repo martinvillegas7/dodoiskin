@@ -19,6 +19,8 @@ import {
   type SalesSummary,
 } from "@/lib/commerce";
 import type { PurchaseInput, PurchasePatch, SaleInput, SalePatch } from "@/lib/commerce-validation";
+import { applyDiscountsToProduct } from "@/lib/discounts";
+import { getStorefrontDiscounts } from "@/lib/discounts-data";
 
 type Result<T> = { ok: true; value: T } | { ok: false; status: number; error: string };
 
@@ -56,11 +58,14 @@ function iso(d: Date | string): string {
 export async function getProductOptions(): Promise<ProductOption[]> {
   const db = await readyDb();
   if (!db) return [];
-  return db
+  const [rows, discountsList] = await Promise.all([
+    db
     .select({
       id: products.id,
       name: products.name,
       shortName: products.shortName,
+      category: products.category,
+      compareAtPrice: products.compareAtPrice,
       price: products.price,
       stock: products.stock,
       lowStockThreshold: products.lowStockThreshold,
@@ -69,7 +74,19 @@ export async function getProductOptions(): Promise<ProductOption[]> {
       isVisible: products.isVisible,
     })
     .from(products)
-    .orderBy(asc(products.sortOrder), asc(products.createdAt));
+    .orderBy(asc(products.sortOrder), asc(products.createdAt)),
+    getStorefrontDiscounts(),
+  ]);
+  const now = new Date();
+  return rows.map(({ category, compareAtPrice, ...r }) => {
+    const pricing = applyDiscountsToProduct({ id: r.id, category, price: r.price, compareAtPrice }, discountsList, now);
+    return {
+      ...r,
+      effectivePrice: pricing.effectivePrice,
+      discountLabel: pricing.activeDiscount?.badgeLabel ?? null,
+      discountName: pricing.activeDiscount?.name ?? null,
+    };
+  });
 }
 
 async function snapshotProducts(db: Database, ids: string[]) {

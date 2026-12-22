@@ -7,12 +7,19 @@ import { products, siteContent, stockMovements } from "@/lib/db/schema";
 import { DEFAULT_PRODUCTS } from "@/lib/products";
 import { DEFAULT_SITE_CONTENT } from "@/lib/default-content";
 import type { SiteContent, SiteContentKey, StoreProduct } from "@/lib/types";
+import { applyDiscountsToProduct, type DiscountLike } from "@/lib/discounts";
+import { getStorefrontDiscounts } from "@/lib/discounts-data";
 import { SITE_CONTENT_KEYS } from "@/lib/types";
 
 export { formatCOP, isSoldOut } from "@/lib/format";
 
 function fallbackProducts(): StoreProduct[] {
   return DEFAULT_PRODUCTS.map((p) => ({ ...p }));
+}
+
+/** Attaches computed campaign pricing (effectivePrice, originalPrice, activeDiscount...). */
+function withPricing(p: StoreProduct, discounts: DiscountLike[], now = new Date()): StoreProduct {
+  return { ...p, ...applyDiscountsToProduct(p, discounts, now) };
 }
 
 function normalize(row: typeof products.$inferSelect): StoreProduct {
@@ -47,11 +54,14 @@ export async function getAllProductsAdmin(): Promise<StoreProduct[]> {
 /** Products visible in the storefront. Never throws. */
 export const getProducts = cache(async (): Promise<StoreProduct[]> => {
   try {
-    const all = await getAllProductsAdmin();
-    return all.filter((p) => p.isVisible);
+    const [all, discounts] = await Promise.all([getAllProductsAdmin(), getStorefrontDiscounts()]);
+    const now = new Date();
+    return all.filter((p) => p.isVisible).map((p) => withPricing(p, discounts, now));
   } catch (err) {
     console.error("[store-data] getProducts fallback:", err);
-    return fallbackProducts().filter((p) => p.isVisible);
+    return fallbackProducts()
+      .filter((p) => p.isVisible)
+      .map((p) => withPricing(p, []));
   }
 });
 
@@ -68,13 +78,14 @@ export const getProductByIdOrSlug = cache(
           .limit(1);
         const p = rows[0] ? normalize(rows[0]) : null;
         if (!p) return null;
-        return includeHidden || p.isVisible ? p : null;
+        if (!(includeHidden || p.isVisible)) return null;
+        return withPricing(p, await getStorefrontDiscounts());
       }
     } catch (err) {
       console.error("[store-data] getProductByIdOrSlug fallback:", err);
     }
     const p = fallbackProducts().find((x) => x.id === idOrSlug || x.slug === idOrSlug);
-    return p ?? null;
+    return p ? withPricing(p, []) : null;
   }
 );
 
