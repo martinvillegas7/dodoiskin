@@ -5,7 +5,8 @@ import PageHeader from "@/components/admin/page-header";
 import { StockBadge } from "@/components/admin/ui";
 import KpiCards from "@/components/admin/kpi-cards";
 import { getPurchasesSummary, getSalesSummary } from "@/lib/commerce-data";
-import { ShoppingBag, PackagePlus, Plus } from "lucide-react";
+import { ShoppingBag, PackagePlus, Plus, Percent } from "lucide-react";
+import { getDiscountsOverview } from "@/lib/discounts-data";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Resumen" };
@@ -18,11 +19,12 @@ const dateFmt = new Intl.DateTimeFormat("es-CO", {
 
 export default async function AdminDashboard() {
   const session = await requireAdminPage();
-  const [items, movements, salesSummary, purchasesSummary] = await Promise.all([
+  const [items, movements, salesSummary, purchasesSummary, discountsOverview] = await Promise.all([
     getAllProductsAdmin(),
     getRecentStockMovements(12),
     getSalesSummary(),
     getPurchasesSummary(),
+    getDiscountsOverview(),
   ]);
 
   const active = items.filter((p) => p.isAvailable && p.isVisible);
@@ -57,6 +59,9 @@ export default async function AdminDashboard() {
         <Link href="/admin/compras?nueva=1" className="inline-flex items-center gap-2 rounded-full px-4.5 py-2.5 text-[13.5px] font-bold border border-stone bg-white hover:bg-sand transition-colors">
           <PackagePlus size={16} /> Registrar compra / restock
         </Link>
+        <Link href="/admin/descuentos?nuevo=1" className="inline-flex items-center gap-2 rounded-full px-4.5 py-2.5 text-[13.5px] font-bold border border-stone bg-white hover:bg-sand transition-colors">
+          <Percent size={16} /> Nuevo descuento
+        </Link>
         <Link href="/admin/productos/nuevo" className="inline-flex items-center gap-2 rounded-full px-4.5 py-2.5 text-[13.5px] font-bold border border-stone bg-white hover:bg-sand transition-colors">
           <Plus size={16} /> Nuevo producto
         </Link>
@@ -69,6 +74,38 @@ export default async function AdminDashboard() {
         <Link href="/admin/ventas" className="text-[13px] font-bold text-taupe hover:text-foreground">Ver ventas →</Link>
       </div>
       <KpiCards compact cards={salesCards} className="mb-8" />
+
+      <Link
+        href="/admin/descuentos"
+        className={
+          "flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border-2 bg-white p-4 sm:px-5 mb-8 transition-colors hover:bg-sand/40 " +
+          (discountsOverview.active > 0 ? "border-[#7C9A82]" : "border-stone")
+        }
+      >
+        <div className="flex items-center gap-3">
+          <span
+            className={
+              "shrink-0 w-10 h-10 rounded-full flex items-center justify-center " +
+              (discountsOverview.active > 0 ? "bg-emerald-50 text-emerald-800" : "bg-sand text-taupe")
+            }
+          >
+            <Percent size={18} />
+          </span>
+          <div>
+            <p className="font-semibold text-[14.5px]">
+              {discountsOverview.active > 0
+                ? discountsOverview.active + (discountsOverview.active === 1 ? " descuento activo" : " descuentos activos") + " en la tienda"
+                : "Sin descuentos activos"}
+            </p>
+            <p className="text-xs text-taupe">
+              {discountsOverview.productsOnPromo} {discountsOverview.productsOnPromo === 1 ? "producto en promoción" : "productos en promoción"}
+              {discountsOverview.scheduled > 0 ? " · " + discountsOverview.scheduled + (discountsOverview.scheduled === 1 ? " programado" : " programados") : ""}
+              {" · " + discountsOverview.total + (discountsOverview.total === 1 ? " campaña en total" : " campañas en total")}
+            </p>
+          </div>
+        </div>
+        <span className="text-[13px] font-bold text-taupe whitespace-nowrap">Gestionar descuentos →</span>
+      </Link>
 
       <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-6">
         <section className="bg-white border border-stone rounded-2xl p-5 sm:p-6">

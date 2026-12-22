@@ -2,7 +2,8 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import type { Product } from "@/lib/types";
+import { productPricing, type Product } from "@/lib/types";
+import { formatDiscountLongDate } from "@/lib/discounts";
 import {
   getProducts,
   getProductByIdOrSlug,
@@ -41,11 +42,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${product.shortName} ${formatCOP(product.price)}`,
+    title: `${product.shortName} ${formatCOP(productPricing(product).effectivePrice)}`,
     description: `${product.name} - ${product.category}. ${product.tag || ""} Productos 100% originales SKIN1004 en Colombia. Compra por WhatsApp.`,
     openGraph: {
       title: `${product.shortName} | DO DO I`,
-      description: `${product.name} - ${formatCOP(product.price)}. Productos 100% originales SKIN1004 en Colombia.`,
+      description: `${product.name} - ${formatCOP(productPricing(product).effectivePrice)}. Productos 100% originales SKIN1004 en Colombia.`,
       images: [
         {
           url: product.image,
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: `${product.shortName} | DO DO I`,
-      description: `${product.name} - ${formatCOP(product.price)}`,
+      description: `${product.name} - ${formatCOP(productPricing(product).effectivePrice)}`,
       images: [product.image],
     },
     alternates: {
@@ -68,6 +69,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function ProductInfo({ product }: { product: Product }) {
+  const pricing = productPricing(product);
+  const promoEndsAt = product.activeDiscount?.endsAt ?? null;
   return (
     <div className="space-y-6">
       {/* Category */}
@@ -80,19 +83,34 @@ function ProductInfo({ product }: { product: Product }) {
 
       {/* Price */}
       <div className="flex items-baseline gap-3 flex-wrap">
-        <span className="font-serif text-[32px]">{formatCOP(product.price)}</span>
-        {product.compareAtPrice !== null &&
-          product.compareAtPrice > product.price && (
-            <span className="text-lg text-taupe line-through">
-              {formatCOP(product.compareAtPrice)}
-            </span>
-          )}
+        <span className="font-serif text-[32px]">{formatCOP(pricing.effectivePrice)}</span>
+        {pricing.hasDiscount && (
+          <span className="text-lg text-taupe line-through">
+            {formatCOP(pricing.originalPrice)}
+          </span>
+        )}
+        {pricing.hasDiscount && pricing.badgeLabel && (
+          <span className="self-center bg-charcoal text-white text-[12px] font-bold py-1.5 px-3 rounded-full tracking-[0.02em]">
+            {pricing.badgeLabel}
+          </span>
+        )}
         {isSoldOut(product) && (
           <span className="bg-charcoal text-white text-[12px] font-bold py-1.5 px-3 rounded-full">
             Agotado
           </span>
         )}
       </div>
+
+      {pricing.hasDiscount && product.activeDiscount && (
+        <p className="-mt-3 text-[13.5px] text-taupe">
+          {promoEndsAt
+            ? `Promoción válida hasta el ${formatDiscountLongDate(promoEndsAt)}`
+            : `Promoción: ${product.activeDiscount.name}`}
+          {pricing.savingsAmount > 0 && (
+            <span className="text-foreground font-semibold"> · Ahorras {formatCOP(pricing.savingsAmount)}</span>
+          )}
+        </p>
+      )}
 
       {/* Tag */}
       {product.tag && (
@@ -257,7 +275,14 @@ function RelatedProducts({ products }: { products: Product[] }) {
             <h3 className="font-serif text-lg mt-1 group-hover:text-taupe transition-colors">
               {product.shortName}
             </h3>
-            <p className="font-serif text-xl mt-2">{formatCOP(product.price)}</p>
+            <p className="font-serif text-xl mt-2 flex items-baseline gap-2 flex-wrap">
+              {formatCOP(productPricing(product).effectivePrice)}
+              {productPricing(product).hasDiscount && (
+                <span className="text-sm text-taupe line-through font-sans">
+                  {formatCOP(productPricing(product).originalPrice)}
+                </span>
+              )}
+            </p>
           </Link>
         ))}
       </div>

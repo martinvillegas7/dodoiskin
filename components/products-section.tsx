@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getWhatsAppLink, getProductWhatsAppLink } from "@/lib/products";
 import { getProducts, getSiteContent, formatCOP, isSoldOut } from "@/lib/store-data";
 import { canOptimizeImage } from "@/lib/format";
+import { productPricing } from "@/lib/types";
 
 export default async function ProductsSection() {
   const [products, { general }] = await Promise.all([
@@ -38,9 +39,7 @@ export default async function ProductsSection() {
         <div className="grid grid-cols-3 gap-x-7 gap-y-10 max-lg:grid-cols-2 max-lg:gap-x-3.5 max-lg:gap-y-7">
           {products.map((product) => {
             const soldOut = isSoldOut(product);
-            const hasDiscount =
-              product.compareAtPrice !== null &&
-              product.compareAtPrice > product.price;
+            const { effectivePrice, originalPrice, hasDiscount, badgeLabel } = productPricing(product);
             return (
             <article key={product.id} className="group">
               {/* Product Image */}
@@ -59,6 +58,11 @@ export default async function ProductsSection() {
                 {soldOut && (
                   <span className="absolute right-3.5 top-3.5 bg-charcoal text-white text-[11.5px] font-bold py-1.5 px-3 rounded-full tracking-[0.02em] max-lg:text-[10px] max-lg:right-2 max-lg:top-2 max-lg:py-1 max-lg:px-2">
                     Agotado
+                  </span>
+                )}
+                {hasDiscount && badgeLabel && !soldOut && (
+                  <span className="absolute left-3.5 bottom-3.5 bg-charcoal text-white text-[11.5px] font-bold py-1.5 px-3 rounded-full tracking-[0.02em] shadow-sm max-lg:text-[10px] max-lg:left-2 max-lg:bottom-2 max-lg:py-1 max-lg:px-2">
+                    {badgeLabel}
                   </span>
                 )}
                 {product.tag && (
@@ -87,11 +91,11 @@ export default async function ProductsSection() {
               <div className="flex justify-between items-center mt-4 max-lg:flex-col max-lg:items-start max-lg:gap-2">
                 <span className="flex items-baseline gap-2 flex-wrap">
                   <span className="font-serif text-[26px] max-lg:text-[21px]">
-                    {formatCOP(product.price)}
+                    {formatCOP(effectivePrice)}
                   </span>
                   {hasDiscount && (
                     <span className="text-[14px] text-taupe line-through max-lg:text-[12.5px]">
-                      {formatCOP(product.compareAtPrice)}
+                      {formatCOP(originalPrice)}
                     </span>
                   )}
                 </span>

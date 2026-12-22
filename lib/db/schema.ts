@@ -125,6 +125,24 @@ export const purchaseItems = pgTable("purchase_items", {
   lineTotal: integer("line_total").notNull().default(0),
 });
 
+/* ---------------- Descuentos ---------------- */
+
+export const discounts = pgTable("discounts", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  badgeText: text("badge_text"),
+  type: text("type").notNull(),
+  value: integer("value").notNull(),
+  scope: text("scope").notNull(),
+  targetCategories: jsonb("target_categories").$type<string[]>().notNull().default([]),
+  targetProductIds: jsonb("target_product_ids").$type<string[]>().notNull().default([]),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  endsAt: timestamp("ends_at", { withTimezone: true }),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type ProductRow = typeof products.$inferSelect;
 export type NewProductRow = typeof products.$inferInsert;
 export type StockMovementRow = typeof stockMovements.$inferSelect;
@@ -133,3 +151,5 @@ export type SaleRow = typeof sales.$inferSelect;
 export type SaleItemRow = typeof saleItems.$inferSelect;
 export type PurchaseRow = typeof purchases.$inferSelect;
 export type PurchaseItemRow = typeof purchaseItems.$inferSelect;
+export type DiscountRow = typeof discounts.$inferSelect;
+export type NewDiscountRow = typeof discounts.$inferInsert;

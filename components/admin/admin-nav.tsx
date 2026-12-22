@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { LayoutDashboard, Package, FileText, Settings, ExternalLink, LogOut, Menu, X, ShoppingBag, PackagePlus } from "lucide-react";
+import { LayoutDashboard, Package, FileText, Settings, ExternalLink, LogOut, Menu, X, ShoppingBag, PackagePlus, Percent } from "lucide-react";
 import { toast } from "sonner";
 
 const LINKS = [
@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/admin/productos", label: "Productos e Inventario", icon: Package },
   { href: "/admin/ventas", label: "Ventas", icon: ShoppingBag },
   { href: "/admin/compras", label: "Compras / Restock", icon: PackagePlus },
+  { href: "/admin/descuentos", label: "Descuentos", icon: Percent },
   { href: "/admin/contenido", label: "Copys y Contenido", icon: FileText },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings },
 ];
