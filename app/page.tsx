@@ -11,14 +11,20 @@ import FAQSection from "@/components/faq-section";
 import ContactSection from "@/components/contact-section";
 import Footer from "@/components/footer";
 import WhatsAppFloat from "@/components/whatsapp-float";
+import JsonLd from "@/components/json-ld";
+import { getProducts, getSiteContent } from "@/lib/store-data";
+import { homeJsonLd } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export default function Home() {
+export default async function Home() {
+  const [products, content] = await Promise.all([getProducts(), getSiteContent()]);
+
   return (
     <div className="min-h-screen bg-background">
+      <JsonLd data={homeJsonLd(content, products)} />
       <Header />
-      <main>
+      <main id="contenido" tabIndex={-1}>
         <Hero />
         <TrustStrip />
         <ConcernsSection />

@@ -70,11 +70,13 @@ export default function FAQClient({
                     +
                   </span>
                 </summary>
-                {openIndex === idx && (
-                  <p className="mt-3 text-muted-foreground max-w-[620px]">
-                    {faq.answer}
-                  </p>
-                )}
+                <p
+                  className={`mt-3 text-muted-foreground max-w-[620px] ${
+                    openIndex === idx ? "" : "hidden"
+                  }`}
+                >
+                  {faq.answer}
+                </p>
               </details>
             ))}
           </div>

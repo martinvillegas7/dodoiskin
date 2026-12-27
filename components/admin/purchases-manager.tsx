@@ -206,7 +206,6 @@ export default function PurchasesManager({
     }
     const t = setTimeout(() => fetchPurchases(filters), 300);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
 
   const applyPurchase = (data: PurchaseResponse) => {
