@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Fraunces, Manrope } from "next/font/google";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  SITE_LANG,
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -19,12 +27,13 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "DO DO I · Skincare coreano original SKIN1004 en Colombia",
-    template: "%s | DO DO I",
+    default: DEFAULT_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Productos 100% originales SKIN1004 en Colombia. Skincare coreano original con asesoría personalizada por WhatsApp. Envíos a toda Colombia.",
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
   keywords: [
     "skincare coreano",
     "SKIN1004",
@@ -32,40 +41,45 @@ export const metadata: Metadata = {
     "cuidado de la piel",
     "centella asiática",
     "DO DO I",
+    "skincare coreano en Colombia",
   ],
-  authors: [{ name: "DO DO I" }],
-  creator: "DO DO I",
-  metadataBase: new URL("https://www.dodoiskin.com"),
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "shopping",
   openGraph: {
     type: "website",
-    locale: "es_CO",
-    url: "https://www.dodoiskin.com",
-    siteName: "DO DO I",
-    title: "DO DO I · Skincare coreano original SKIN1004 en Colombia",
-    description:
-      "Productos 100% originales SKIN1004 en Colombia. Skincare coreano original con asesoría personalizada por WhatsApp.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "DO DO I - Skincare coreano original SKIN1004",
-      },
-    ],
+    locale: SITE_LOCALE,
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "DO DO I · Skincare coreano original SKIN1004 en Colombia",
+    title: DEFAULT_TITLE,
     description:
       "Productos 100% originales SKIN1004 en Colombia. Asesoría personalizada por WhatsApp.",
-    images: ["/og-image.png"],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   alternates: {
-    canonical: "https://www.dodoiskin.com",
+    canonical: SITE_URL,
+    languages: {
+      "es-CO": SITE_URL,
+    },
+  },
+  other: {
+    "llms-txt": `${SITE_URL}/llms.txt`,
   },
 };
 
@@ -75,10 +89,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es-CO" suppressHydrationWarning>
+    <html lang={SITE_LANG} suppressHydrationWarning>
       <body
         className={`${fraunces.variable} ${manrope.variable} font-sans antialiased`}
       >
+        <link rel="describedby" href="/llms.txt" />
+        <a href="#contenido" className="skip-link">
+          Saltar al contenido
+        </a>
         {children}
         <Analytics />
       </body>

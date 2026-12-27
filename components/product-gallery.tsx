@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { canOptimizeImage } from "@/lib/format";
+import { productImageAlt } from "@/lib/seo";
 
 interface ProductGalleryProps {
   product: Product;
@@ -63,10 +64,11 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
           >
             <Image
               src={productImages[selectedIndex]}
-              alt={product.name}
+              alt={productImageAlt(product, selectedIndex + 1)}
               fill
               className="object-cover"
               priority
+              fetchPriority="high"
               sizes="(max-width: 980px) 100vw, 50vw"
               unoptimized={!canOptimizeImage(productImages[selectedIndex])}
             />
@@ -111,7 +113,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
             >
               <Image
                 src={img}
-                alt={`${product.name} - Vista ${idx + 1}`}
+                alt={productImageAlt(product, idx + 1)}
                 fill
                 className="object-cover"
                 sizes="(max-width: 980px) 25vw, 12vw"

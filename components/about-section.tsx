@@ -22,7 +22,7 @@ export default function AboutSection() {
             <div className="absolute left-0 top-0 w-[68%] h-[80%] rounded-[28px] overflow-hidden">
               <Image
                 src="/toda-piel.jpg"
-                alt="Skincare para todo tipo de piel"
+                alt="Selección de skincare coreano SKIN1004 para todo tipo de piel"
                 fill
                 className="object-cover"
                 sizes="(max-width: 980px) 60vw, 35vw"
@@ -33,7 +33,7 @@ export default function AboutSection() {
             <div className="absolute right-0 bottom-0 w-[48%] h-[52%] rounded-[28px] overflow-hidden border-8 border-white">
               <Image
                 src="/filosofia2.png"
-                alt="Nuestra filosofía"
+                alt="Filosofía de cuidado de la piel de DO DO I"
                 fill
                 className="object-cover"
                 sizes="(max-width: 980px) 40vw, 25vw"

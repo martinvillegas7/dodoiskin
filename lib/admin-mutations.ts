@@ -7,6 +7,8 @@ import { isBlobUrl } from "@/lib/format";
 
 export function revalidateStorefront() {
   revalidatePath("/", "layout");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
 }
 
 /**

@@ -82,6 +82,27 @@
     overflow-x: hidden;
   }
 
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -48px;
+    z-index: 100;
+    background: var(--charcoal);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .skip-link:focus {
+    top: 16px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
   img {
     display: block;
     max-width: 100%;

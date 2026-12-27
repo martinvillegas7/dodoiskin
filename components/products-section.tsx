@@ -4,6 +4,7 @@ import { getWhatsAppLink, getProductWhatsAppLink } from "@/lib/products";
 import { getProducts, getSiteContent, formatCOP, isSoldOut } from "@/lib/store-data";
 import { canOptimizeImage } from "@/lib/format";
 import { productPricing } from "@/lib/types";
+import { productImageAlt } from "@/lib/seo";
 
 export default async function ProductsSection() {
   const [products, { general }] = await Promise.all([
@@ -49,7 +50,7 @@ export default async function ProductsSection() {
               >
                 <Image
                   src={product.image}
-                  alt={product.name}
+                  alt={productImageAlt(product)}
                   fill
                   className="object-cover transition-transform duration-600 group-hover:scale-[1.04]"
                   sizes="(max-width: 980px) 50vw, 33vw"

@@ -27,7 +27,7 @@ export default async function Footer() {
           <div>
             <Image
               src="/logo.png"
-              alt="DO DO I"
+              alt="DO DO I, skincare coreano original SKIN1004"
               width={90}
               height={26}
               className="h-[26px] w-auto brightness-0 invert mb-5"
@@ -40,9 +40,9 @@ export default async function Footer() {
 
           {/* Navigation */}
           <div>
-            <h4 className="text-white font-serif font-normal text-lg mb-4">
+            <h2 className="text-white font-serif font-normal text-lg mb-4">
               Navegación
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-[14.5px] list-none">
               <li>
                 <Link
@@ -81,9 +81,9 @@ export default async function Footer() {
 
           {/* Social */}
           <div>
-            <h4 className="text-white font-serif font-normal text-lg mb-4">
+            <h2 className="text-white font-serif font-normal text-lg mb-4">
               Síguenos
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-[14.5px] list-none">
               <li>
                 <a
@@ -110,9 +110,9 @@ export default async function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="text-white font-serif font-normal text-lg mb-4">
+            <h2 className="text-white font-serif font-normal text-lg mb-4">
               Contacto
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-[14.5px] list-none">
               <li>
                 <a
@@ -124,7 +124,14 @@ export default async function Footer() {
                   {general.whatsappDisplay}
                 </a>
               </li>
-              <li>{general.email}</li>
+              <li>
+                <a
+                  href={`mailto:${general.email}`}
+                  className="hover:text-sand-light transition-colors"
+                >
+                  {general.email}
+                </a>
+              </li>
               {paymentsText && <li>Pagos: {paymentsText}</li>}
             </ul>
           </div>

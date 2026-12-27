@@ -74,10 +74,11 @@ export default async function Hero() {
             <div className="absolute right-0 top-0 w-[78%] h-full rounded-t-[999px] rounded-b-[28px] overflow-hidden bg-sand-light">
               <Image
                 src="/skin1004-cleanser-centella-light-cleansing-oil.jpg"
-                alt="SKIN1004 Madagascar Centella Light Cleansing Oil"
+                alt="SKIN1004 Madagascar Centella Light Cleansing Oil, aceite limpiador"
                 fill
                 className="object-cover object-[50%_70%]"
                 priority
+                fetchPriority="high"
                 sizes="(max-width: 980px) 70vw, 40vw"
               />
             </div>
@@ -86,7 +87,7 @@ export default async function Hero() {
             <div className="absolute left-0 bottom-12 w-[46%] aspect-square rounded-3xl overflow-hidden border-8 border-white shadow-[0_24px_50px_-20px_rgba(31,36,48,0.35)]">
               <Image
                 src="/Centella.webp"
-                alt="Centella asiática"
+                alt="Hoja de centella asiática, ingrediente de SKIN1004"
                 fill
                 className="object-cover"
                 sizes="(max-width: 980px) 40vw, 25vw"

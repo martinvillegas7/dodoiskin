@@ -52,7 +52,7 @@ export default function HeaderClient({
             <Link href="/" className="flex-shrink-0">
               <Image
                 src="/logo.png"
-                alt="DO DO I"
+                alt="DO DO I, skincare coreano original SKIN1004"
                 width={90}
                 height={26}
                 className="h-[26px] w-auto"
@@ -92,6 +92,7 @@ export default function HeaderClient({
                 className="lg:hidden w-10 h-10 flex flex-col items-center justify-center gap-[5px] cursor-pointer"
                 aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
                 aria-expanded={isMenuOpen}
+                aria-controls="menu-movil"
               >
                 <span
                   className={`block w-[22px] h-[2px] bg-foreground transition-transform duration-200 ${isMenuOpen ? "rotate-45 translate-y-[7px]" : ""}`}
@@ -108,7 +109,7 @@ export default function HeaderClient({
 
           {/* Mobile Navigation */}
           {isMenuOpen && (
-            <nav className="lg:hidden py-5 border-t border-stone">
+            <nav id="menu-movil" className="lg:hidden py-5 border-t border-stone">
               <ul className="flex flex-col gap-4 list-none">
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>

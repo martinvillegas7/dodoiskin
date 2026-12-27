@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { productPricing, type Product } from "@/lib/types";
@@ -12,10 +12,20 @@ import {
   isSoldOut,
 } from "@/lib/store-data";
 import { canOptimizeImage } from "@/lib/format";
+import {
+  SITE_LOCALE,
+  SITE_NAME,
+  productImageAlt,
+  productMetaDescription,
+  productJsonLd,
+  productPath,
+  productUrl,
+} from "@/lib/seo";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import WhatsAppFloat from "@/components/whatsapp-float";
 import ProductGallery from "@/components/product-gallery";
+import JsonLd from "@/components/json-ld";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -38,32 +48,45 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) {
     return {
       title: "Producto no encontrado",
+      robots: { index: false, follow: false },
     };
   }
 
+  const title = product.name;
+  const description = productMetaDescription(product);
+  const url = productUrl(product);
+  const imageAlt = productImageAlt(product);
+
   return {
-    title: `${product.shortName} ${formatCOP(productPricing(product).effectivePrice)}`,
-    description: `${product.name} - ${product.category}. ${product.tag || ""} Productos 100% originales SKIN1004 en Colombia. Compra por WhatsApp.`,
+    title,
+    description,
+    alternates: {
+      canonical: url,
+    },
     openGraph: {
-      title: `${product.shortName} | DO DO I`,
-      description: `${product.name} - ${formatCOP(productPricing(product).effectivePrice)}. Productos 100% originales SKIN1004 en Colombia.`,
+      type: "website",
+      locale: SITE_LOCALE,
+      url,
+      siteName: SITE_NAME,
+      title: `${product.name} | ${SITE_NAME}`,
+      description,
       images: [
         {
           url: product.image,
-          width: 800,
-          height: 800,
-          alt: product.name,
+          alt: imageAlt,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.shortName} | DO DO I`,
-      description: `${product.name} - ${formatCOP(productPricing(product).effectivePrice)}`,
-      images: [product.image],
-    },
-    alternates: {
-      canonical: `https://www.dodoiskin.com/productos/${product.id}`,
+      title: `${product.name} | ${SITE_NAME}`,
+      description,
+      images: [
+        {
+          url: product.image,
+          alt: imageAlt,
+        },
+      ],
     },
   };
 }
@@ -186,40 +209,6 @@ function ProductInfo({ product }: { product: Product }) {
   );
 }
 
-function QuantitySelector({
-  quantity,
-  onDecrease,
-  onIncrease,
-}: {
-  quantity: number;
-  onDecrease: () => void;
-  onIncrease: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-4">
-      <span className="text-sm font-semibold">Cantidad:</span>
-      <div className="flex items-center border border-stone rounded-full">
-        <button
-          onClick={onDecrease}
-          disabled={quantity <= 1}
-          className="w-10 h-10 flex items-center justify-center text-lg font-semibold disabled:opacity-40 hover:bg-sand transition-colors rounded-l-full"
-          aria-label="Disminuir cantidad"
-        >
-          −
-        </button>
-        <span className="w-10 text-center font-semibold">{quantity}</span>
-        <button
-          onClick={onIncrease}
-          className="w-10 h-10 flex items-center justify-center text-lg font-semibold hover:bg-sand transition-colors rounded-r-full"
-          aria-label="Aumentar cantidad"
-        >
-          +
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function ShippingInfo({ shippingText, paymentsText }: { shippingText: string; paymentsText: string }) {
   return (
     <div className="bg-sand rounded-2xl p-5 space-y-3 text-sm">
@@ -262,7 +251,7 @@ function RelatedProducts({ products }: { products: Product[] }) {
             <div className="relative aspect-square rounded-2xl overflow-hidden bg-sand-light mb-4">
               <Image
                 src={product.image}
-                alt={product.name}
+                alt={productImageAlt(product)}
                 fill
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                 sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw"
@@ -302,6 +291,10 @@ export default async function ProductPage({ params }: Props) {
     notFound();
   }
 
+  if (id !== product.id) {
+    permanentRedirect(productPath(product));
+  }
+
   const relatedProducts = allProducts
     .filter((p) => p.id !== product.id)
     .slice(0, 3);
@@ -315,8 +308,9 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-background">
+      <JsonLd data={productJsonLd(product, content)} />
       <Header />
-      <main className="py-12 max-lg:py-8">
+      <main id="contenido" tabIndex={-1} className="py-12 max-lg:py-8">
         <div className="wrap">
           {/* Breadcrumb */}
           <nav

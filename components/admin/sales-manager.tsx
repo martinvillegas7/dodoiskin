@@ -123,7 +123,6 @@ export default function SalesManager({
     }
     const t = setTimeout(() => fetchSales(filters), 300);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
 
   const applySale = (data: SaleResponse) => {

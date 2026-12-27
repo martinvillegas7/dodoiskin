@@ -31,8 +31,7 @@ export default async function TestimonialsSection() {
               className="border-[1.5px] border-dashed border-dash rounded-3xl p-9 px-7.5 text-center min-h-[220px] flex flex-col justify-center items-center gap-2.5 bg-sand"
             >
               <span className="font-serif text-[60px] leading-[0.6] text-dash">
-                "
-              </span>
+                &quot;              </span>
               <p className="text-foreground italic text-[15px] leading-relaxed max-w-[280px]">
                 {testimonial.comment}
               </p>
