@@ -7,6 +7,7 @@ import { products, siteContent, stockMovements } from "@/lib/db/schema";
 import { DEFAULT_PRODUCTS } from "@/lib/products";
 import { DEFAULT_SITE_CONTENT } from "@/lib/default-content";
 import type { SiteContent, SiteContentKey, StoreProduct } from "@/lib/types";
+import { findProductByPublicParam } from "@/lib/seo";
 import { applyDiscountsToProduct, type DiscountLike } from "@/lib/discounts";
 import { getStorefrontDiscounts } from "@/lib/discounts-data";
 import { SITE_CONTENT_KEYS } from "@/lib/types";
@@ -86,6 +87,16 @@ export const getProductByIdOrSlug = cache(
     }
     const p = fallbackProducts().find((x) => x.id === idOrSlug || x.slug === idOrSlug);
     return p ? withPricing(p, []) : null;
+  }
+);
+
+/** Ficha pública por id antiguo, slug o URL canónica `{id}-{nombre}`. */
+export const getProductByPublicParam = cache(
+  async (param: string): Promise<StoreProduct | null> => {
+    const products = await getProducts();
+    const matched = findProductByPublicParam(param, products);
+    if (matched) return matched;
+    return getProductByIdOrSlug(param);
   }
 );
 
