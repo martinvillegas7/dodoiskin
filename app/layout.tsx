@@ -78,6 +78,9 @@ export const metadata: Metadata = {
       "es-CO": SITE_URL,
     },
   },
+  verification: {
+    google: "MiuR3zS9WY9MQ9YV6Xa_ApFh_O9sKsuqu8Vm4-xqcKc",
+  },
   other: {
     "llms-txt": `${SITE_URL}/llms.txt`,
   },
