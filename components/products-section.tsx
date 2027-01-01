@@ -4,7 +4,7 @@ import { getWhatsAppLink, getProductWhatsAppLink } from "@/lib/products";
 import { getProducts, getSiteContent, formatCOP, isSoldOut } from "@/lib/store-data";
 import { canOptimizeImage } from "@/lib/format";
 import { productPricing } from "@/lib/types";
-import { productImageAlt } from "@/lib/seo";
+import { productImageAlt, productPath } from "@/lib/seo";
 
 export default async function ProductsSection() {
   const [products, { general }] = await Promise.all([
@@ -45,7 +45,7 @@ export default async function ProductsSection() {
             <article key={product.id} className="group">
               {/* Product Image */}
               <Link
-                href={`/productos/${product.id}`}
+                href={productPath(product)}
                 className="block relative aspect-[1/1.1] rounded-[22px] overflow-hidden bg-sand-light"
               >
                 <Image
@@ -78,7 +78,7 @@ export default async function ProductsSection() {
                 <span className="text-xs tracking-[0.14em] uppercase text-taupe font-bold">
                   {product.category}
                 </span>
-                <Link href={`/productos/${product.id}`}>
+                <Link href={productPath(product)}>
                   <h3 className="font-serif text-[21px] mt-1.5 mb-1 leading-[1.25] hover:text-taupe transition-colors max-lg:text-[17px]">
                     {product.shortName}
                   </h3>

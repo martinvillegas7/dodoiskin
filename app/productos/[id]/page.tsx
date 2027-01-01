@@ -6,7 +6,7 @@ import { productPricing, type Product } from "@/lib/types";
 import { formatDiscountLongDate } from "@/lib/discounts";
 import {
   getProducts,
-  getProductByIdOrSlug,
+  getProductByPublicParam,
   getSiteContent,
   formatCOP,
   isSoldOut,
@@ -19,6 +19,7 @@ import {
   productMetaDescription,
   productJsonLd,
   productPath,
+  productPublicSlug,
   productUrl,
 } from "@/lib/seo";
 import Header from "@/components/header";
@@ -36,20 +37,25 @@ export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const products = await getProducts();
-  return products.map((product) => ({
-    id: product.id,
-  }));
+  return products.flatMap((product) => [
+    { id: productPublicSlug(product) },
+    { id: product.id },
+  ]);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const product = await getProductByIdOrSlug(id);
+  const product = await getProductByPublicParam(id);
 
   if (!product) {
     return {
       title: "Producto no encontrado",
       robots: { index: false, follow: false },
     };
+  }
+
+  if (id !== productPublicSlug(product)) {
+    permanentRedirect(productPath(product));
   }
 
   const title = product.name;
@@ -245,7 +251,7 @@ function RelatedProducts({ products }: { products: Product[] }) {
         {products.map((product) => (
           <Link
             key={product.id}
-            href={`/productos/${product.id}`}
+            href={productPath(product)}
             className="group"
           >
             <div className="relative aspect-square rounded-2xl overflow-hidden bg-sand-light mb-4">
@@ -282,7 +288,7 @@ function RelatedProducts({ products }: { products: Product[] }) {
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
   const [product, allProducts, content] = await Promise.all([
-    getProductByIdOrSlug(id),
+    getProductByPublicParam(id),
     getProducts(),
     getSiteContent(),
   ]);
@@ -291,7 +297,7 @@ export default async function ProductPage({ params }: Props) {
     notFound();
   }
 
-  if (id !== product.id) {
+  if (id !== productPublicSlug(product)) {
     permanentRedirect(productPath(product));
   }
 
